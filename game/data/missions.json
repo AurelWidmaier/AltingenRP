@@ -1,6 +1,6 @@
 {
  "orte": {
-  "weide": {"name": "Kuhweide", "pos": [40, 60]}, "gockel": {"name": "Wiese hinterm Dorf", "pos": [-194, -34]}, "heu": {"name": "Strohballen", "pos": [71, 181]},
+  "weide": {"name": "Kuhweide", "pos": [40, 60]}, "gockel": {"name": "Wiese hinterm Dorf", "pos": [-194, -34]}, "spielwiese": {"name": "Spielwiese", "pos": [249, 207]}, "heu": {"name": "Strohballen", "pos": [71, 181]},
   "rathaus": {
    "name": "Rathaus",
    "pos": [

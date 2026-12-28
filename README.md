@@ -48,11 +48,12 @@ Die Bahn pendelt zwischen Herrenberg, Zwerchweg, Gültstein, Altingen und Entrin
 - Die Bäckerei ist begehbar: links die Theke, rechts Sitzplätze, dahinter die Backstube mit eigenem Backspiel.
 - Drei Häuser stehen zum Verkauf: Wohnung am Bahnhof, Haus am Dorfplatz und Villa an der Ammer. Am Schild besichtigst du mit B und kaufst mit E. Jedes hat eine Garage: Was du dort abstellst, gehört dir.
 - Fast jedes Fahrzeug lässt sich mit F nehmen, auch aus dem fließenden Verkehr, dazu Fahrräder und Motorräder.
+- Unterwegs passiert etwas: ein Traktor mit Panne, eine Schafherde auf der Straße, ein entlaufener Hund und ganz selten der Goldene Traktor.
 - Im Ort sind 14 goldene Brezeln versteckt. Und an der Kirche lohnt sich ein genauer Blick.
 
 ## Mehrspieler
 
-Im Menü unter „Mehrspieler“ öffnet einer einen Raum und schickt den anderen den Code (bis zu 16 Spieler). T öffnet den Chat, X winkt, mit F fährst du bei anderen mit. Wer den Raum leitet, startet „Heißer Brezelwagen“ oder „Räuber und Gendarm“. Missionen, Geld und Verkehr hat vorerst jeder für sich.
+Im Menü unter „Mehrspieler“ öffnet einer einen Raum und schickt den anderen den Code (bis zu 16 Spieler). T öffnet den Chat, X winkt, mit F fährst du bei anderen mit. Wer den Raum leitet, startet „Heißer Brezelwagen“, „Räuber und Gendarm“, „Traktor-Fußball“ oder „Letzter auf dem Acker“. Missionen, Geld und Verkehr hat vorerst jeder für sich.
 
 Die Vermittlung liegt in `server/` und läuft bei Cloudflare. Sie reicht Name, Aussehen, Position und Chat an die Mitspieler im Raum weiter und speichert davon nichts.
 

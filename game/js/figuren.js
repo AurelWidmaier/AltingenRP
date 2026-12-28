@@ -1,4 +1,5 @@
 // Figuren mit Outfits und fahrbare Fahrzeuge
+import { traktor } from './tiere.js';
 import { loeschfahrzeug } from './feuerwehr.js';
 import * as THREE from 'three';
 import { WAGEN, wagenBauen } from './wagen.js';
@@ -76,6 +77,7 @@ export const AUTOS = {
   fahrrad: { name: 'Fahrrad', vmax: 10.5, acc: 2.7, L: .84, R: .34, wank: -.42, griff: 7, offen: true, sitz: [0, .3, -.24], lenker: [.99, .3], neige: .16, sicht: 4.1, ego: [0, 1.62, .12], fest: true },
   motorrad: { name: 'Motorrad', vmax: 50, acc: 9.5, L: 1.06, R: .4, wank: -.62, griff: 10.5, offen: true, sitz: [0, .19, -.2], lenker: [1.0, .4], raste: [.36, -.12], neige: .26, sicht: 4.9, ego: [0, 1.46, .2] },
   polizei: { ...WAGEN.kombi, name: 'Streifenwagen', vmax: 62, acc: 8.4, griff: 9.6 },
+  traktor: { name: 'Traktor', vmax: 12.5, acc: 5.2, L: 1.6, R: 1, wank: .05, griff: 8.5, sicht: 7.4, ego: [0, 2.1, -.5] },
   feuerwehr: { name: 'Löschfahrzeug', vmax: 27, acc: 4.2, wank: .035, griff: 7.5, L: 2.7, R: 1.15, sicht: 10, ego: [.55, 2.36, 2.4] },
 };
 function text(t, w, h, bg, fg) { const c = document.createElement('canvas'); c.width = 512; c.height = 512 * h / w | 0; const g = c.getContext('2d'); g.fillStyle = bg; g.fillRect(0, 0, c.width, c.height); g.fillStyle = fg; g.font = `bold ${c.height * .74 | 0}px Arial`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(t, 256, c.height / 2, 490); const x = new THREE.CanvasTexture(c); x.colorSpace = THREE.SRGBColorSpace; return new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshStandardMaterial({ map: x, roughness: .5 })); }
@@ -116,6 +118,7 @@ export function auto(typ, farbe = '#33373b') {
     for (const s of [-1, 1]) { for (const z of [-.78, .78]) rad(s * .62, z, .26); licht(s * .44, .7, 1.27, '#fff6d8', .22, .2); licht(s * .5, .72, -1.29, '#c01818', .14, .2); mk(B(.05, .4, .06), lack('#f3f1ea'), s * .62, 1.25, -.35, G); mk(B(.14, .1, .06), lack('#b8d8d2'), s * .78, 1.02, .5, G); }
     const k = text('45', .34, .34, '#ffffff', '#c01818'); k.position.set(0, .8, -1.32); k.rotation.y = Math.PI; G.add(k); const n = text('TÜ OPA 45', .5, .12, '#ffffff', '#111111'); n.position.set(-.05, .48, -1.32); n.rotation.y = Math.PI; G.add(n);
   } else if (typ === 'fahrrad' || typ === 'motorrad') { zweirad(G, typ, farbe, wheels);
+  } else if (typ === 'traktor') { const t = traktor(farbe); while (t.children.length) G.add(t.children[0]); for (const [p, r] of t.raeder) wheels.push([p, r, p.position.z > 0]);
   } else if (WAGEN[typ]) { wagenBauen(G, typ, farbe);
   } else if (typ === 'polizei') {
     // Streifenwagen: Kombi in Silber mit blauer Bauchbinde, gelbem Reflexstreifen und Dachbalken

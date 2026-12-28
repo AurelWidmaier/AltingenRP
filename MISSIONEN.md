@@ -1,6 +1,7 @@
 # Missionsplan
 
 S = Einzelspieler, K = gemeinsam (Koop), V = gegeneinander. Die Zahl dahinter ist die Spielerzahl.
+✔ = fertig im Spiel.
 Reihenfolge: 1. Mehrspieler-Grundlage, 2. Grafik, Animationen und Karte, 3. Missionen in Paketen.
 
 ## A. Liefern und Transport
@@ -28,8 +29,8 @@ Reihenfolge: 1. Mehrspieler-Grundlage, 2. Grafik, Animationen und Karte, 3. Miss
 18. Zugüberfall (K 2-4): Einer fährt neben der Bahn, einer springt auf, einer koppelt den Waggon ab.
 19. Flucht durchs Maisfeld (S/V): Entkommen, während ein Mähdrescher den Mais und damit die Deckung wegmäht.
 20. Konvoi beschützen (K 2-4): Festwagen gegen Saboteure verteidigen.
-21. Bremsen defekt (S): Bergab durchs Dorf, nur lenken und hupen.
-22. Bombenstimmung (S/K): Feuerwerkslaster darf nicht unter 50 km/h fallen.
+21. Bremsen defekt (S): Bergab durchs Dorf, nur lenken und hupen. ✔
+22. Bombenstimmung (S/K): Feuerwerkslaster darf nicht unter 50 km/h fallen. ✔
 23. Ballonjagd (S/K): Einem Heißluftballon am Boden folgen und ihn entern.
 
 ## D. Feuerwehr, Rettung und Wiederaufbau
@@ -49,19 +50,19 @@ Reihenfolge: 1. Mehrspieler-Grundlage, 2. Grafik, Animationen und Karte, 3. Miss
 35. Kornkreise (S/K): Nachts Spuren folgen. Aliens oder nur ein Landwirt?
 
 ## F. Quatsch
-36. Kuh-Alarm (S/K/V): Entlaufene Kühe einfangen, eine sitzt im Bus.
+36. Kuh-Alarm (S/K/V): Entlaufene Kühe einfangen, eine sitzt im Bus. ✔
 37. Rasenmäher-GP (S/V): Rennen mit frisierten Aufsitzmähern.
-38. Riesen-Käselaib (S/K): Rollt durchs Dorf, vor dem Ziel aufhalten.
-39. Der Hahn (S): Bosskampf gegen einen übergroßen Gockel.
-40. Oma hat es eilig (S/K): Taxifahrt, sie verlangt Sprünge und Drifts.
+38. Riesen-Käselaib (S/K): Rollt durchs Dorf, vor dem Ziel aufhalten. ✔
+39. Der Hahn (S): Bosskampf gegen einen übergroßen Gockel. ✔
+40. Oma hat es eilig (S/K): Taxifahrt, sie verlangt Sprünge und Drifts. ✔
 
 ## G. Reine Multiplayer-Modi
 41. Räuber und Gendarm (V 4-16): Beute sichern oder Räuber fangen.
 42. Heißer Brezelwagen (V 2-16): Wer den Wagen am längsten behält, gewinnt.
-43. Traktor-Fußball (V 2-8): Zwei Teams, ein riesiger Ball.
+43. Traktor-Fußball (V 2-8): Zwei Teams, ein riesiger Ball. ✔
 44. Der Saboteur (V 4-10): Gemeinsamer Auftrag, einer arbeitet heimlich dagegen.
 45. Verstecken (V 4-16): Versteckte tarnen sich als Gegenstände im Dorf.
-46. Letzter auf dem Acker (V 2-12): Fahrzeuge schubsen, Fläche schrumpft.
+46. Letzter auf dem Acker (V 2-12): Fahrzeuge schubsen, Fläche schrumpft. ✔
 47. Lieferkrieg (V 2x2-4): Zwei Firmen klauen sich gegenseitig die Aufträge.
 
 ## H. Große Finale
@@ -70,4 +71,5 @@ Reihenfolge: 1. Mehrspieler-Grundlage, 2. Grafik, Animationen und Karte, 3. Miss
 50. Showdown am Dorffest (S/K): Täter flieht nacheinander per Auto, Zug und Ballon. Danach wird das Fest als dauerhafter Ort freigeschaltet.
 
 ## Dynamische Ereignisse (zufällig, ohne Missionsstart)
-Panne am Straßenrand, Schafherde, Blitzer, Straßenrennen, umgestürzter Baum, entlaufener Hund, Goldener Traktor (selten, alle Spieler jagen ihn)
+Fertig: Panne am Straßenrand, Schafherde, entlaufener Hund, Goldener Traktor (selten, bisher jagt ihn jeder für sich).
+Offen: Blitzer, Straßenrennen, umgestürzter Baum

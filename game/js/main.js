@@ -62,6 +62,7 @@ const P = partikel(scene);
 const toast = t => { $('toast').textContent = t; $('toast').classList.add('on'); clearTimeout(toast.t); toast.t = setTimeout(() => $('toast').classList.remove('on'), 4200); };
 // Eigene und Probewagen: neuesAuto stellt einen Wagen in die Welt
 const neuesAuto = (n, f, x, z, r) => { const g = auto(n, f); g.position.set(x, W.groundH(x, z), z); g.rotation.y = r; g.home = [x, z, r]; scene.add(g); autos.push(g); return g; };
+neuesAuto('traktor', '#2f7a34', 31, 66, .6);
 for (const e of KA.Z.autos || []) if (AUTOS[e.n]) neuesAuto(e.n, e.f, e.x, e.z, e.r).besitz = e;
 const merken = g => { if (!g?.besitz) return; Object.assign(g.besitz, { x: +g.position.x.toFixed(2), z: +g.position.z.toFixed(2), r: +g.rotation.y.toFixed(3) }); g.home = [g.besitz.x, g.besitz.z, g.besitz.r]; KA.sichern(); };
 const AH = autohaus({ scene, W, S, toast, klang: TON, KA, autos, neuesAuto, hud: () => hud() }); AH.aussteigen = () => einaus();
