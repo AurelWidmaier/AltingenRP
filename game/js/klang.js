@@ -22,6 +22,11 @@ export function klang(S) {
     buf.bremse = mach(.6, (t, z) => (Math.sin(6.283 * (880 + 40 * Math.sin(t * 90)) * t) * .25 + rausch(z, 'a', .6) * .5) * Math.exp(-t * 3.5) * Math.min(1, t * 30));
     buf.flattern = mach(1.4, (t, z) => (Math.random() * 2 - 1 - rausch(z, 'a', .4)) * .5 * Math.max(0, Math.sin(t * 95 + Math.sin(t * 31) * 2)) ** 3 * Math.exp(-t * 2.2) * Math.min(1, t * 30));
     buf.feder = mach(.5, t => Math.sin(6.283 * (95 + 70 * Math.exp(-t * 9)) * t) * Math.exp(-t * 7) * .6 + Math.sin(6.283 * 640 * t) * Math.exp(-t * 22) * .08);
+    // Tierlaute: Grundton mit Obertönen, geformt wie Lippen und Kehle
+    const laut_ = (sek, f0, rau, vib, huelle) => mach(sek, (t, z) => { z.p = (z.p || 0) + f0(t) * (1 + Math.sin(t * vib) * .03) / ac.sampleRate; let s = 0; for (let k = 1; k < 14; k++) s += Math.sin(6.283 * z.p * k) / k * (1 + 1.6 * Math.exp(-(((f0(t) * k - 620) / 260) ** 2))); return (s * (1 - rau) + (Math.random() * 2 - 1) * rau) * huelle(t) * .22; });
+    buf.muh = laut_(1.7, t => 105 + 45 * Math.sin(Math.min(1, t / 1.5) * Math.PI), .05, 30, t => Math.min(1, t * 6) * Math.min(1, (1.7 - t) * 3));
+    buf.maeh = laut_(.9, t => 330 - t * 60, .1, 0, t => Math.min(1, t * 14) * Math.min(1, (.9 - t) * 5) * (.6 + .4 * Math.sin(t * 62)));
+    buf.hahn = laut_(1.8, t => t < .22 ? 420 : t < .3 ? 380 : t < .5 ? 560 : t < .58 ? 480 : t < 1.2 ? 720 + 60 * Math.sin((t - .58) * 5) : 720 - (t - 1.2) * 520, .12, 0, t => ((t > .22 && t < .29) || (t > .5 && t < .57) ? .05 : 1) * Math.min(1, t * 20) * Math.min(1, (1.8 - t) * 3));
     buf.rumms = mach(.35, (t, z) => Math.sin(6.283 * 62 * t) * Math.exp(-t * 14) + rausch(z, 'a', .3) * Math.exp(-t * 26));
     buf.zisch = mach(.7, (t, z) => (Math.random() * 2 - 1 - rausch(z, 'a', .35)) * .32 * Math.min(1, t * 60) * Math.exp(-t * 5.5));
     buf.alarm = mach(2.6, t => { let s = 0; for (let k = 0; k < 4; k++) { const u = t - k * .6; if (u > 0 && u < .55) { const f = k % 2 ? 784 : 988; s += (Math.sin(6.283 * f * u) + .4 * Math.sin(6.283 * f * 3 * u) * Math.exp(-u * 6)) * Math.exp(-u * 3.2) * Math.min(1, u * 300); } } return s * .3; });
