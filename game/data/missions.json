@@ -8,14 +8,14 @@
    ]
   },
   "baecker": {
-   "name": "Bäckerei Gehr",
+   "name": "Bäckerei Gehr", "fest": true,
    "pos": [
     247.9,
     -310.5
    ]
   },
   "theke": {
-   "name": "Theke",
+   "name": "Theke", "fest": true,
    "pos": [
     249.17,
     -312.33
@@ -1157,6 +1157,16 @@
     }
    ],
    "ende": "Das Spiel kann weitergehen!"
-  }
+  },
+  {"id": "radtour", "rolle": "bewohner", "rang": 0, "titel": "Radtour durchs Dorf", "info": "Auf dem Fahrrad einmal quer durch Altingen.", "start": "rathaus", "belohnung": 14, "xp": 40, "par": 300, "schritte": [{"typ": "gehe", "ort": "muehle", "radius": 9, "auto": "fahrrad", "text": "Nimm ein Fahrrad (F) und radle zum Mühlengehöft"}, {"typ": "gehe", "ort": "sparkasse", "radius": 9, "auto": "fahrrad", "text": "Weiter zur Kreissparkasse"}, {"typ": "gehe", "ort": "kirche", "radius": 9, "auto": "fahrrad", "text": "Zum Schluss nach St. Magnus"}], "ende": "Schöne Runde! Die Waden brennen."},
+  {"id": "geheimnis", "rolle": "bewohner", "rang": 1, "titel": "Das Geheimnis von St. Magnus", "info": "Man erzählt sich von einem Gang unter der Kirche. Finde ihn.", "start": "dorfplatz", "belohnung": 60, "xp": 90, "schritte": [{"typ": "rede", "ort": "dorfplatz", "wer": "Trudel", "text": "Frag Trudel nach der alten Geschichte", "dialog": ["Onder dr Kirch isch was. Mei Großvater hat dr Eingang kennt.", "Hinterm Turm liegt a Grabplatte mit ema Kreuz. Des ka mr drehe.", "Dreimal, hat er gsagt. Aber i han mi nie traut!"]}, {"typ": "tat", "wenn": "geheim", "ort": "platte", "radius": 2, "text": "Finde die Grabplatte hinter dem Kirchturm und dreh das Kreuz dreimal"}, {"typ": "gehe", "ort": "bunker", "radius": 3.5, "text": "Steig hinab und folge dem Gang"}, {"typ": "tat", "wenn": "strom", "text": "Such den Hebel für den Strom, gleich neben dem Durchgang"}, {"typ": "tat", "wenn": "muehltor", "text": "Folge dem Stollen bis zum Ende und finde heraus, wo er hinführt"}], "ende": "Ein ganzer Bunker unter dem Dorf! Und niemand hat es gewusst."},
+  {"id": "pizza", "rolle": "bewohner", "rang": 2, "titel": "Pizzakurier", "info": "Drei Pizzen auf dem Motorrad. In Schräglage rutscht der Käse.", "start": "pizzeria", "belohnung": 38, "xp": 75, "schritte": [{"typ": "fahrt", "fracht": "Pizza", "mit": "motorrad", "orte": ["rathaus", "sparkasse", "volksbank"], "text": "Nimm ein Motorrad (F) und bring die Pizzen heil ans Ziel"}], "ende": "Noch heiß! Das gibt Trinkgeld."},
+  {"id": "hausbesuch", "rolle": "bewohner", "rang": 3, "titel": "Schöner wohnen", "info": "Schau dir die Häuser an, die in Altingen zu haben sind.", "start": "rathaus", "belohnung": 45, "xp": 85, "schritte": [{"typ": "gehe", "ort": "haus_m", "radius": 4, "text": "Geh zum Haus am Dorfplatz"}, {"typ": "tat", "wenn": "stat:besichtigt", "ort": "haus_m", "radius": 2, "text": "Drück an der Haustür E und dann B, um das Haus zu besichtigen"}, {"typ": "gehe", "ort": "haus_l", "radius": 5, "text": "Sieh dir die Villa an der Ammer an"}, {"typ": "tat", "wenn": "stat:besichtigt", "ort": "haus_l", "radius": 2, "text": "Besichtige die Villa: an der Haustür E, dann B"}], "ende": "Man wird ja noch träumen dürfen. Oder sparen!"},
+  {"id": "backstube", "rolle": "baeckerin", "rang": 1, "titel": "Frühschicht in der Backstube", "info": "Drei Bleche in den Ofen und im richtigen Moment heraus.", "start": "theke", "belohnung": 26, "xp": 60, "schritte": [{"typ": "backen", "anzahl": 3, "text": "Nimm ein Blech vom Backtisch, schieb es in den Ofen und hol es goldbraun heraus"}], "ende": "Es duftet bis zum Bahnhof."},
+  {"id": "grossbacken", "rolle": "baeckerin", "rang": 3, "titel": "Brezeln fürs Dorffest", "info": "Sechs Bleche, dann stürmen die Kunden den Laden.", "start": "theke", "belohnung": 62, "xp": 110, "schritte": [{"typ": "backen", "anzahl": 6, "text": "Back sechs Bleche Brezeln"}, {"typ": "kasse", "ort": "theke", "anzahl": 6, "geduld": 9, "text": "Jetzt an die Theke: Bediene die Kunden mit 1 bis 4"}], "ende": "Alle sind satt, der Ofen glüht noch."},
+  {"id": "erinnerung", "rolle": "opa", "rang": 2, "titel": "Opas altes Versteck", "info": "Als Bub hat Opa unter der Kirche gespielt. Ob noch alles da ist?", "start": "dorfplatz", "belohnung": 44, "xp": 85, "schritte": [{"typ": "tat", "wenn": "geheim", "ort": "platte", "radius": 2, "text": "Dreh das Kreuz auf der Grabplatte hinter dem Kirchturm"}, {"typ": "gehe", "ort": "bunker", "radius": 3.5, "text": "Steig hinab zu deiner alten Modellbahn"}, {"typ": "tat", "wenn": "strom", "text": "Leg den Hebel um, damit die Bahn wieder fährt"}, {"typ": "gehe", "ort": "dorfplatz", "radius": 6, "text": "Erzähl es am Dorfplatz. Der Stollen führt auch zur Mühle"}], "ende": "„Se fährt no! Nach all dene Johr.“"},
+  {"id": "unterwelt", "rolle": "verbrecher", "rang": 2, "titel": "Beute unter der Kirche", "info": "Im Bunker liegt ein Sack Beute. Oben wartet die Polizei.", "start": "kirche", "belohnung": 55, "xp": 90, "schritte": [{"typ": "tat", "wenn": "geheim", "ort": "platte", "radius": 2, "text": "Öffne die Grabplatte hinter dem Kirchturm"}, {"typ": "gehe", "ort": "bunker", "radius": 3.5, "gibt": "Beutesack", "text": "Hol den Beutesack aus dem Bunker"}, {"typ": "gehe", "ort": "falltuer", "radius": 4, "text": "Verschwinde durch den Stollen zur Mühle"}, {"typ": "fliehen", "ort": "kirche", "radius": 7, "nimmt": "Beutesack", "text": "Eine Streife! Häng sie ab und versteck die Beute bei der Kirche"}], "ende": "Niemand kennt den Tunnel. Außer dir."},
+  {"id": "radstreife", "rolle": "polizist", "rang": 1, "titel": "Streife auf dem Rad", "info": "Mit dem Dienstrad durch die Gassen, dann ein Dieb zu Fuß.", "start": "rathaus", "belohnung": 32, "xp": 65, "schritte": [{"typ": "gehe", "ort": "dorfplatz", "radius": 9, "auto": "fahrrad", "text": "Nimm ein Fahrrad (F) und fahr zum Dorfplatz"}, {"typ": "gehe", "ort": "kirche", "radius": 9, "auto": "fahrrad", "text": "Schau bei der Kirche nach dem Rechten"}, {"typ": "fangen", "tempo": 6.2, "text": "Da rennt einer mit einem Sack! Hinterher"}], "ende": "Vom Sattel in den Einsatz. Sauber!"},
+  {"id": "muehlenbrand", "rolle": "feuerwehr", "rang": 3, "titel": "Feuer an der Mühle", "info": "Neben dem Mühlengehöft brennt eine Hütte.", "start": "feuerwehr", "belohnung": 64, "xp": 115, "schritte": [{"typ": "loeschen", "art": "huette", "ort": "muehle", "text": "Fahr zum Mühlengehöft"}], "ende": "Die Mühle steht noch. Danke!"}
  ]
 }

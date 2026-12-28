@@ -56,7 +56,7 @@ export function klang(S) {
   const schritt = (dt, v, boden) => { if (v < .5) { weg = .5; return; } weg += v * dt; const L = v > 4.5 ? 1.35 : .8; if (weg < L) return; weg = 0; nr = (nr + 1 + (Math.random() * 2 | 0)) % 4; const s = v > 4.5 ? 1.35 : .8, r = .9 + Math.random() * .2; if (boden === 'kies') spiel('kies', { v: .42 * s, r }); else spiel(boden + nr, { v: (boden === 'gras' ? .5 : .42) * s, r }); };
   // Tonlage je Modell: Grundton, Drehzahlanteil, Lautstärke
   const MOTOR_ = { mustang: [.5, .95, .5], mustang67: [.45, .85, .5], aventador: [.85, 1.75, .5], porsche: [.8, 1.6, .46], urus: [.6, 1.05, .42], rs6: [.62, 1.1, .42], bulli: [1.15, .8, .36], ranger: [.7, .7, .38], golf: [.85, 1.15, .36] };
-  const MOTOR = { '45er': [1.35, 1.1, .32], pkw: [.95, .85, .3], polizei: [.9, 1.0, .33], feuerwehr: [.55, .6, .5] };
+  const MOTOR = { motorrad: [1.15, 1.9, .42], '45er': [1.35, 1.1, .32], pkw: [.95, .85, .3], polizei: [.9, 1.0, .33], feuerwehr: [.55, .6, .5] };
   const motor = (id, typ, v, gas, nah = 1, p = 0) => { const [a, b, l] = MOTOR[typ] || MOTOR_[typ] || MOTOR.pkw, gang = Math.abs(v) % 7.5 / 7.5, u = Math.abs(v) < .4 ? 0 : .3 + gang * .7; dauer(id, 'motor', nah * l * (gas ? 1 : .62), a + b * u, p, gas ? 7000 : 2600); };
   const aus_ = id => { if (lauf[id]) dauer(id, 'motor', 0); };
   return { start, spiel, dauer, schritt, motor, stille: aus_, martinshorn, ort, zaehl, get bereit() { return bereit; }, get ac() { return ac; }, lautstaerke(v) { laut = v; localStorage.setItem('altingen.ton', v); if (aus) aus.gain.value = v; }, get laut() { return laut; }, pause(an) { if (ac) an ? ac.suspend() : ac.resume(); } };

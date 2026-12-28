@@ -43,6 +43,13 @@ Die Bahn pendelt zwischen Herrenberg, Zwerchweg, Gültstein, Altingen und Entrin
 - Im Rewe am Hagenring legst du Ware am Regal in den Korb und zahlst an der Kasse. Äpfel, Pfifferlinge, Waldhonig und Pfand aus dem Ort kauft der Markt an.
 - V wechselt zwischen Ego- und Schulterperspektive.
 
+## Bäckerei, eigene Häuser und Geheimnisse
+
+- Die Bäckerei ist begehbar: links die Theke, rechts Sitzplätze, dahinter die Backstube mit eigenem Backspiel.
+- Drei Häuser stehen zum Verkauf: Wohnung am Bahnhof, Haus am Dorfplatz und Villa an der Ammer. Am Schild besichtigst du mit B und kaufst mit E. Jedes hat eine Garage: Was du dort abstellst, gehört dir.
+- Fast jedes Fahrzeug lässt sich mit F nehmen, auch aus dem fließenden Verkehr, dazu Fahrräder und Motorräder.
+- Im Ort sind 14 goldene Brezeln versteckt. Und an der Kirche lohnt sich ein genauer Blick.
+
 ## Quellen
 
 - Gelände, Oberflächenmodell, Gebäude, Grundstücke, Luftbild: LGL Baden-Württemberg, www.lgl-bw.de, [dl-de/by-2-0](https://www.govdata.de/dl-de/by-2-0), bearbeitet

@@ -40,6 +40,17 @@
     { "id": "laufen", "name": "Wandertag", "info": "Lauf 10 km durchs Dorf", "stat": "gelaufen", "ab": 10000 },
     { "id": "fahren", "name": "Kilometerfresser", "info": "Fahr 40 km", "stat": "gefahren", "ab": 40000 },
     { "id": "vielseitig", "name": "Dorforiginal", "info": "Arbeite in allen acht Rollen", "stat": "rollen", "ab": 8 },
-    { "id": "spitze", "name": "Ganz oben", "info": "Erreiche in einer Rolle den höchsten Rang", "stat": "spitze", "ab": 1 }
+    { "id": "spitze", "name": "Ganz oben", "info": "Erreiche in einer Rolle den höchsten Rang", "stat": "spitze", "ab": 1 },
+    {"id": "bunker", "name": "Unterwelt", "info": "Finde den Geheimgang unter St. Magnus", "stat": "bunker", "ab": 1},
+    {"id": "gold1", "name": "Goldrausch", "info": "Finde fünf goldene Brezeln", "stat": "gold", "ab": 5},
+    {"id": "gold2", "name": "Brezelkaiser", "info": "Finde alle 14 goldenen Brezeln", "stat": "gold", "ab": 14},
+    {"id": "schatz", "name": "Schatz von St. Magnus", "info": "Hol dir, was im Tresor liegt", "stat": "schatz", "ab": 1},
+    {"id": "haus1", "name": "Eigenheim", "info": "Kauf dein erstes Haus", "stat": "haeuser", "ab": 1},
+    {"id": "haus3", "name": "Immobilienkönig", "info": "Kauf alle drei Häuser", "stat": "haeuser", "ab": 3},
+    {"id": "moebel", "name": "Innenausstatter", "info": "Kauf zehn Möbelstücke", "stat": "moebel", "ab": 10},
+    {"id": "spuernase", "name": "Spürnase", "info": "Entdecke zehn versteckte Dinge", "stat": "entdeckt", "ab": 10},
+    {"id": "nett", "name": "Gute Seele", "info": "Hilf fünfmal jemandem auf der Straße", "stat": "geholfen", "ab": 5},
+    {"id": "backen", "name": "Goldbraun", "info": "Back zehn Bleche", "stat": "gebacken", "ab": 10},
+    {"id": "leihen", "name": "Nur geliehen", "info": "Nimm zehn Fahrzeuge aus dem Verkehr", "stat": "genommen", "ab": 10}
   ]
 }
