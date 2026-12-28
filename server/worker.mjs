@@ -6,6 +6,9 @@ const CODE = /^[A-HJKMNP-Z2-9]{5}$/, NUR_LEITER = new Set(['spiel', 'welt', 'aut
 const erlaubt = o => { if (o === 'altingen://spiel') return true; try { return ['localhost', '127.0.0.1'].includes(new URL(o).hostname); } catch { return false; } };
 const saeubern = n => String(n || '').replace(/[\p{C}<>]/gu, '').replace(/\s+/g, ' ').trim().slice(0, 16) || 'Gast';
 
+// Namen kommen als Base64url, sonst blockt Cloudflare Zeichen wie < schon in der Adresse
+const lesen = n => { try { return new TextDecoder().decode(Uint8Array.from(atob(String(n || '').slice(0, 200).replace(/-/g, '+').replace(/_/g, '/')), c => c.charCodeAt(0))); } catch { return ''; } };
+
 export default {
   async fetch(q, env) {
     const u = new URL(q.url), code = u.pathname.match(/^\/raum\/([^/]+)$/)?.[1];
@@ -31,7 +34,7 @@ export class Raum extends DurableObject {
     if (grund) { ws.accept(); this.sende(ws, { t: 'fehler', grund }); ws.close(4000, grund); return new Response(null, { status: 101, webSocket: client }); }
     this.ctx.acceptWebSocket(ws);
     // Nummern steigen immer und werden nie doppelt vergeben. Die kleinste leitet den Raum.
-    const id = Math.max(Math.floor(Date.now() / 100) % 1e9, (da.at(-1)?.id || 0) + 1), name = saeubern(u.searchParams.get('name')); ws.serializeAttachment({ id, name });
+    const id = Math.max(Math.floor(Date.now() / 100) % 1e9, (da.at(-1)?.id || 0) + 1), name = saeubern(lesen(u.searchParams.get('name'))); ws.serializeAttachment({ id, name });
     this.sende(ws, { t: 'da', id, leiter: da[0]?.id ?? id, alle: da.map(s => ({ id: s.id, name: s.name })) });
     for (const s of da) this.sende(s.ws, { t: 'neu', id, name });
     return new Response(null, { status: 101, webSocket: client });
