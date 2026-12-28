@@ -138,7 +138,7 @@ export function auto(typ, farbe = '#33373b') {
     mk(B(1.5, 1.35, .04), schwarz, 0, 1.75, -3.46, G); mk(B(1.3, .5, .05), alu, 0, 1.35, -3.48, G); for (const x of [-.45, -.15, .15, .45]) mk(C(.07, .07, .14).rotateX(Math.PI / 2), mat('#c9a13a', { metalness: .8, roughness: .3 }), x, 1.3, -3.55, G); for (const x of [-.38, 0, .38]) { mk(new THREE.TorusGeometry(.13, .055, 8, 20), mat('#d8d2bf'), x, 2.1, -3.5, G); } for (let i = 0; i < 6; i++) { const q = mk(B(.42, .1, .03), i % 2 ? mat('#f3f43a') : mat('#c4201d'), -1.0 + i * .4, .78, -3.47, G); q.rotation.z = .5; }
   }
   buendeln(G, new Set([...wheels.map(w => w[0]), ...G.blau, ...(G.beweglich || []), ...(G.wagen ? [G.children.find(c => c.isLOD)] : [])]));
-  G.typ = typ; G.v = 0; G.steer = 0; G.t = 0; G.horn = false;
+  G.typ = typ; G.farbe = farbe; G.v = 0; G.steer = 0; G.t = 0; G.horn = false;
   G.drehen = (dt, sig) => { G.t += dt; G.wagen?.drehen(G.v * dt, G.steer); G.kurbeln?.(dt); for (const [p, r, f] of wheels) { p.children.forEach(c => c.rotation.x += G.v * dt / r); if (f) p.rotation.y = G.steer * .5; } G.blau.forEach((m, i) => m.material.emissiveIntensity = sig && Math.sin(G.t * 16 + i * Math.PI) > 0 ? 5 : .2); };
   return G;
 }

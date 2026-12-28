@@ -50,6 +50,12 @@ Die Bahn pendelt zwischen Herrenberg, Zwerchweg, Gültstein, Altingen und Entrin
 - Fast jedes Fahrzeug lässt sich mit F nehmen, auch aus dem fließenden Verkehr, dazu Fahrräder und Motorräder.
 - Im Ort sind 14 goldene Brezeln versteckt. Und an der Kirche lohnt sich ein genauer Blick.
 
+## Mehrspieler
+
+Im Menü unter „Mehrspieler“ öffnet einer einen Raum und schickt den anderen den Code (bis zu 16 Spieler). T öffnet den Chat, X winkt, mit F fährst du bei anderen mit. Wer den Raum leitet, startet „Heißer Brezelwagen“ oder „Räuber und Gendarm“. Missionen, Geld und Verkehr hat vorerst jeder für sich.
+
+Die Vermittlung liegt in `server/` und läuft bei Cloudflare. Sie reicht Name, Aussehen, Position und Chat an die Mitspieler im Raum weiter und speichert nichts.
+
 ## Quellen
 
 - Gelände, Oberflächenmodell, Gebäude, Grundstücke, Luftbild: LGL Baden-Württemberg, www.lgl-bw.de, [dl-de/by-2-0](https://www.govdata.de/dl-de/by-2-0), bearbeitet
