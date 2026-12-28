@@ -54,7 +54,9 @@ Die Bahn pendelt zwischen Herrenberg, Zwerchweg, Gültstein, Altingen und Entrin
 
 Im Menü unter „Mehrspieler“ öffnet einer einen Raum und schickt den anderen den Code (bis zu 16 Spieler). T öffnet den Chat, X winkt, mit F fährst du bei anderen mit. Wer den Raum leitet, startet „Heißer Brezelwagen“ oder „Räuber und Gendarm“. Missionen, Geld und Verkehr hat vorerst jeder für sich.
 
-Die Vermittlung liegt in `server/` und läuft bei Cloudflare. Sie reicht Name, Aussehen, Position und Chat an die Mitspieler im Raum weiter und speichert nichts.
+Die Vermittlung liegt in `server/` und läuft bei Cloudflare. Sie reicht Name, Aussehen, Position und Chat an die Mitspieler im Raum weiter und speichert davon nichts.
+
+Wer möchte, sichert seinen Spielstand online (Einstellungen, Spiel): ohne Anmeldung, mit einem geheimen Code. Gespeichert wird nur der Spielstand, nach einem Jahr ohne Nutzung wird er gelöscht.
 
 ## Quellen
 

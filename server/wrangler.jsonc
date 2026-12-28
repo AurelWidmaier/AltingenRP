@@ -5,8 +5,8 @@
   "compatibility_date": "2026-12-01",
   "workers_dev": true,
   "preview_urls": false,
-  "durable_objects": { "bindings": [{ "name": "RAUM", "class_name": "Raum" }] },
-  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Raum"] }],
+  "durable_objects": { "bindings": [{ "name": "RAUM", "class_name": "Raum" }, { "name": "STAND", "class_name": "Stand" }] },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Raum"] }, { "tag": "v2", "new_sqlite_classes": ["Stand"] }],
   // Höchstens 30 Verbindungsversuche je Minute und Anschluss
   "ratelimits": [{ "name": "BREMSE", "namespace_id": "4711", "simple": { "limit": 30, "period": 60 } }]
 }

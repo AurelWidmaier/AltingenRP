@@ -14,7 +14,7 @@ import { wohnen } from './wohnen.js';
 import { leute } from './leute.js';
 import { fundsachen } from './fundsachen.js';
 import { nebenjobs } from './nebenjobs.js';
-import { mehrspieler } from './mehrspieler.js'; import { modi } from './modi.js';
+import { vorab, online } from './online.js'; import { mehrspieler } from './mehrspieler.js'; import { modi } from './modi.js';
 import { aufgaben } from './aufgaben.js';
 import { klang } from './klang.js';
 import { inventar } from './inventar.js';
@@ -35,6 +35,7 @@ const GR = grafik({ scene, camera, renderer, E, klangRegen: r => TON.bereit && T
 // ---------- Start ----------
 const msg = t => $('loading').textContent = t;
 const missionsP = fetch('data/missions.json').then(r => r.json()), rollenP = fetch('data/rollen.json').then(r => r.json());
+await vorab();
 const [ST] = await Promise.all([streckeLaden(), figurenLaden()]), W = await buildWorld(scene, E.stufe, msg, ST), MD = await missionsP, RO = await rollenP, KA = karriere(await fetch('data/karriere.json').then(r => r.json()), MD.missionen, RO);
 const BA = bahn({ ST }), SK = strecke({ scene, W, ST, bahn: BA }); for (const [i, j] of [[-1, -1], [0, -1], [1, -1], [-1, 0], [0, 0], [1, 0]]) if (!ST.drin(i * 500 + 250, j * 500 + 250)) for (const _ of BA.kachel(i, j, scene, true, W)); BA.zugBauen(scene, W);
 scene.userData.gras = W.world.grassTiles; GR.anwenden(); GR.himmel(0, true); addEventListener('resize', GR.groesse);
@@ -167,7 +168,7 @@ function einaus() { if (talk || S.zug) return; if (S.sitz?.mit) return Math.abs(
 const kleiden = () => { const v = player; const o = KLEIDER[KA.Z.outfit || 0]; player = person(o ? { wer: o } : KA.look(rolle)); if (v) { player.position.copy(v.position); player.rotation.copy(v.rotation); scene.remove(v); } scene.add(player); };
 const MP = mehrspieler({ scene, W, S, BA, KA, ES, GR, TON, HS, autos, neuesAuto, toast, spieler: () => player, aussehen: () => { const o = KLEIDER[KA.Z.outfit || 0]; return o ? { wer: o } : KA.look(rolle); }, aussteigen, mission: () => mi }), MO = modi({ MP, scene, W, S, TON, orte: MD.orte, autos, toast, setzen, aussteigen, spieler: () => player, hud: () => hud(), abbrechen: () => { schliesse(); if (mi) abbrechen(); } });
 function rolleSetzen(r) { rolle = r; if (S.sitz) aufstehen(); WO.haeuser.forEach(h => h.aktiv = false); gewaehlt = null; laeuft = null; schliesse(); localStorage.setItem('altingen.rolle', r.id); AUF.stop(); mi = null; step = -1; talk = null; say(); TON.martinshorn(false); TON.stille('ich'); INV.start(r); kleiden(); if (!MP.an) autos.forEach(g => { g.v = 0; g.position.set(g.home[0], W.groundH(g.home[0], g.home[1]), g.home[1]); g.rotation.y = g.home[2]; }); const o = MD.orte[r.id === 'baeckerin' ? 'theke' : r.start].pos; setzen(...o); const q = W.path.reduce((a, b) => Math.hypot(b[0] - o[0], b[2] - o[1]) < Math.hypot(a[0] - o[0], a[2] - o[1]) ? b : a); S.yaw = Math.atan2(q[0] - o[0], q[2] - o[1]); baker.visible = r.id !== 'baeckerin'; hud(); }
-const MN = menue({ KA, ES, TON, rollen: RO, aktuell: () => rolle, waehle: rolleSetzen, lage: () => mi && { m: MD.missionen.find(m => m.id === mi.id), rolle }, abbrechen, zurueckgesetzt: () => { WO.neu(); rolleSetzen(rolle); },
+const ON = online({ KA, toast }), MN = menue({ ON,  KA, ES, TON, rollen: RO, aktuell: () => rolle, waehle: rolleSetzen, lage: () => mi && { m: MD.missionen.find(m => m.id === mi.id), rolle }, abbrechen, zurueckgesetzt: () => { WO.neu(); rolleSetzen(rolle); },
   starte(r, m) { rolleSetzen(r); const o = MD.orte[m.start === 'baecker' && r.id === 'baeckerin' ? 'theke' : m.start].pos; if (m.rolle === 'feuerwehr') { const g = autos.find(a => a.typ === 'feuerwehr'); setzen(...W.freeNear(g.position.x + Math.cos(g.rotation.y) * 2.4, g.position.z - Math.sin(g.rotation.y) * 2.4, .5)); S.yaw = g.rotation.y; } else setzen(...o); start(); beginne(m); } });
 
 // ---------- Eingabe ----------
@@ -278,4 +279,4 @@ $('loading').textContent = ''; $('play').disabled = false; $('play').textContent
 renderer.setAnimationLoop(now => {
   if (E.bildrate && now - last < 1000 / E.bildrate - 2) return; const roh = (now - last) / 1000, dt = Math.min(.05, roh); last = now; if (!window.__manual) { tick(dt); Object.assign(info, GR.rendern(scene, camera)); } fr++; ft += roh; if (ft > 1) { const v = fr / ft; $('fps').textContent = E.fps ? Math.round(v) + ' FPS' : ''; window.__fps = v; if (document.hasFocus() && !window.__manual && ft < 2) GR.messen(v); fr = 0; ft = 0; }
 });
-window.__game = { MP, MO, BK, BU, WO, LT, FU, sitzen, aufstehen, advance, schritt, get player() { return player; }, R13, AH, RW, NJ, STREU, UMWELT, HS, autos, E, BA, SK, ST, einsteigen, GR, ES, KA, MN, P, info, beginne, abbrechen, schliesse, camera, get ergebnis() { return offen; }, TON, INV, VK, walkers, karteAn, wurf, S, K, W, tick, start, use, near, AUF, autos, einaus, MD, RO, rolleSetzen, target, renderer, render: () => GR.rendern(scene, camera), state: () => ({ mission: mi?.id, step, geld: S.geld, dinge: S.dinge, zahl: Object.fromEntries(Object.entries(KA.Z.missionen).map(([k, v]) => [k, v.n])), talk: !!talk, status: AUF.status() }) };
+window.__game = { ON, MP, MO, BK, BU, WO, LT, FU, sitzen, aufstehen, advance, schritt, get player() { return player; }, R13, AH, RW, NJ, STREU, UMWELT, HS, autos, E, BA, SK, ST, einsteigen, GR, ES, KA, MN, P, info, beginne, abbrechen, schliesse, camera, get ergebnis() { return offen; }, TON, INV, VK, walkers, karteAn, wurf, S, K, W, tick, start, use, near, AUF, autos, einaus, MD, RO, rolleSetzen, target, renderer, render: () => GR.rendern(scene, camera), state: () => ({ mission: mi?.id, step, geld: S.geld, dinge: S.dinge, zahl: Object.fromEntries(Object.entries(KA.Z.missionen).map(([k, v]) => [k, v.n])), talk: !!talk, status: AUF.status() }) };
