@@ -1,10 +1,12 @@
 // Inventar (I), benutzbare Gegenstände (1 bis 9) und der Einkauf bei Gehr
+import { ESSEN, ANKAUF } from './rewe.js';
 export function inventar({ S, TON, toast, hud }) {
   const $ = id => document.getElementById(id);
   const DING = {
     Brezel: { preis: .9, info: 'Essen: eine Minute schneller laufen', essen: 60 }, Hefezopf: { preis: 5.5, info: 'Essen: drei Minuten schneller laufen', essen: 180 }, Bauernbrot: { preis: 4.2, info: 'Essen: zwei Minuten schneller laufen', essen: 120 }, Apfelschorle: { preis: 1.8, info: 'Trinken: eine Minute schneller laufen', essen: 60, trinken: true },
     Wasserbombe: { preis: .3, info: 'In die Hand nehmen, dann Linksklick zum Werfen' }, Handy: { info: 'Zeigt die große Karte (M)' }, '5 Brezeln': { info: 'Gehören zur Mission, nicht aufessen!' }, Brezelkorb: { info: 'Heiße Ware' },
   };
+  for (const [d, s] of Object.entries(ESSEN)) DING[d] ||= { essen: s, info: `${s} Sekunden schneller laufen`, trinken: /Wasser|Cola|Energy|Milch|Kaffee/.test(d) }; for (const d of Object.keys(ANKAUF)) DING[d] ||= { info: 'Der Rewe am Hagenring kauft das an' };
   const WARE = ['Brezel', 'Hefezopf', 'Bauernbrot', 'Apfelschorle', 'Wasserbombe'], euro = v => v.toLocaleString('de-DE', { style: 'currency', currency: 'EUR' });
   let hand = false, laden = false;
   const liste = () => { const m = new Map(); for (const d of S.dinge) m.set(d, (m.get(d) || 0) + 1); return [...m]; };

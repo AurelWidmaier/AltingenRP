@@ -1,0 +1,12 @@
+// node profil.mjs -> Bildzeit mit einzeln abgeschalteten Teilen, um die Bremse zu finden
+import puppeteer from 'puppeteer-core';
+const b = await puppeteer.launch({ executablePath: 'C:/Program Files/Google/Chrome/Application/chrome.exe', headless: true, args: ['--use-angle=d3d11', '--enable-gpu', '--ignore-gpu-blocklist', '--window-size=1280,720'] });
+try { const p = await b.newPage(); await p.setViewport({ width: 1280, height: 720 }); p.on('pageerror', e => console.log('[pageerror]', e.stack.slice(0, 500))); await p.goto((process.env.URL_ || 'http://localhost:8431') + '/?test=1&q=mittel'); await p.waitForFunction('window.__game', { timeout: 40000 });
+  console.log(await p.evaluate(async () => { window.__manual = true; const G = __game, o = [], R = G.renderer, gl = R.getContext(), px = new Uint8Array(4); G.start(); const e = gl.getExtension('WEBGL_debug_renderer_info'); o.push('GPU ' + gl.getParameter(e.UNMASKED_RENDERER_WEBGL));
+    const [x, z] = [-1712, -2050]; await G.SK.sofort(x, z, 250); Object.assign(G.S, { x, z, yaw: 1, y: G.W.groundH(x, z) }); const scene = G.BA.Z.g.parent;
+    const mess = n => { let c = 0; for (let i = 0; i < 9; i++) { G.tick(.016); const u = performance.now(); G.render(); gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px); if (i > 2) c += performance.now() - u; } o.push(`${n}: ${(c / 6).toFixed(1)} ms`); };
+    mess('warm'); mess('alles'); R.shadowMap.autoUpdate = false; mess('Schatten eingefroren'); R.shadowMap.autoUpdate = true;
+    const gr = new Map(); scene.traverse(m => { if (!m.isMesh || !m.visible) return; let v = true; for (let q = m; q; q = q.parent) v &&= q.visible; if (!v) return; const k = (m.isInstancedMesh ? 'I ' : 'M ') + (m.material.name || m.material.type || 'mehrere') + ' ' + (m.geometry.index?.count || m.geometry.attributes.position.count) / 3; const g = gr.get(k) || { n: 0, t: 0, l: [] }; g.n++; g.t += (m.geometry.index?.count || m.geometry.attributes.position.count) / 3 * (m.count || 1); g.l.push(m); gr.set(k, g); });
+    const top = [...gr].sort((a, b) => b[1].t - a[1].t).slice(0, 14); for (const [k, g] of top) o.push(`  ${k} Dreiecke: ${g.n} Netze, ${(g.t / 1e6).toFixed(2)} Mio`); o.push('Netze sichtbar ' + [...gr.values()].reduce((a, g) => a + g.n, 0));
+    for (const [k, g] of top.slice(0, 5)) { g.l.forEach(m => m.layers.set(5)); mess('ohne ' + k); g.l.forEach(m => m.layers.set(0)); } const dpr = R.getPixelRatio(); R.setPixelRatio(.4); mess('Pixel 0.4 (nur Renderer)'); R.setPixelRatio(dpr); return o.join('\n'); }));
+} finally { await b.close(); }

@@ -78,7 +78,7 @@ function pipeline(renderer, E) {
     vec3 aces(vec3 v){v/=.6;v=mat3(.59719,.07600,.02840,.35458,.90834,.13383,.04823,.01566,.83777)*v;vec3 a=v*(v+.0245786)-.000090537,b=v*(.983729*v+.4329510)+.238081;return clamp(mat3(1.60475,-.10208,-.00327,-.53108,1.10813,-.07276,-.07367,-.00605,1.07602)*(a/b),0.,1.);}
     void main(){vec2 u=vUv;if(uHitze>.001)u+=vec2(sin(u.y*70.+uZeit*9.),cos(u.x*60.+uZeit*7.))*.0016*uHitze;
       vec3 c=texture2D(t,u).rgb;
-      if(uAO>.5){float o=0.;for(int y=0;y<4;y++)for(int x=0;x<4;x++)o+=texture2D(tA,u+(vec2(float(x),float(y))-1.5)*uPxA).r;o/=16.;float l=dot(c,vec3(.3,.6,.1));c*=mix(o,1.,smoothstep(1.5,5.,l));}
+      if(uAO>.01){float o=0.;for(int y=0;y<4;y++)for(int x=0;x<4;x++)o+=texture2D(tA,u+(vec2(float(x),float(y))-1.5)*uPxA).r;o=mix(1.,o/16.,uAO);float l=dot(c,vec3(.3,.6,.1));c*=mix(o,1.,smoothstep(1.5,5.,l));}
       c+=texture2D(tB,u).rgb*uB;c*=uBel*uTon;c=aces(c);
       float g=dot(c,vec3(.2126,.7152,.0722));c=mix(vec3(g),c,uSat);
       c=mix(c,c*c*(3.-2.*c),.1);vec2 q=vUv-.5;c*=1.-dot(q,q)*.22;
@@ -97,9 +97,11 @@ function pipeline(renderer, E) {
       let q = bild; for (const [i, k] of kette.entries()) { mAb.uniforms.t.value = q.texture; mAb.uniforms.uErst.value = i ? 0 : 1; mAb.uniforms.uPx.value.set(1 / q.width, 1 / q.height); zeichne(mAb, k); q = k; }
       const ac = renderer.autoClear; renderer.autoClear = false; for (let i = kette.length - 1; i > 0; i--) { mAuf.uniforms.t.value = kette[i].texture; mAuf.uniforms.uPx.value.set(1 / kette[i].width, 1 / kette[i].height); zeichne(mAuf, kette[i - 1]); } renderer.autoClear = ac;
     }
-    U.t.value = bild.texture; U.uAO.value = E.ecken ? 1 : 0; U.uB.value = E.leuchten ? .13 : 0; U.uSat.value = 1.06 * E.farbe; U.uPxA.value.set(1 / ao.width, 1 / ao.height); zeichne(mEnd, null); return rufe;
+    U.t.value = bild.texture; U.uAO.value = E.ecken ? U.uAO.innen ? .4 : 1 : 0; U.uB.value = E.leuchten ? .13 : 0; U.uSat.value = 1.06 * E.farbe; U.uPxA.value.set(1 / ao.width, 1 / ao.height); zeichne(mEnd, null); return rufe;
   }
-  return { rendern, groesse, U };
+  // Alle Materialien vorab übersetzen, damit beim ersten Hinsehen nichts stockt
+  const vorbereiten = async (scene, camera) => { if (!bild) groesse(); renderer.setRenderTarget(bild); const w = renderer.compileAsync(scene, camera); renderer.setRenderTarget(null); await Promise.race([w, new Promise(r => setTimeout(r, 25000))]); };
+  return { rendern, groesse, U, vorbereiten };
 }
 
 // ---------- Himmel, Sonne, Wetter ----------
@@ -147,7 +149,7 @@ export function grafik({ scene, camera, renderer, E, klangRegen }) {
     if (Math.abs(el - envEl) > .045 || Math.abs(W.grau - envG) > .12 || sofort) { envEl = el; envG = W.grau; const alt = env; env = pm.fromScene(s2, 0, .1, 2000); scene.environment = env.texture; alt?.dispose(); }
     return nacht;
   }
-  let nachtIst = 0;
+  let nachtIst = 0, klein = [], kleinT = 0;
   function tick(dt, S, ziel, w) {
     nachtIst = himmel(dt, false); UMWELT.zeit.value += dt; P.U.uZeit.value += dt; sky.position.copy(camera.position); sterne.position.copy(camera.position); kuppel.position.copy(camera.position); mond.position.copy(camera.position).addScaledVector(licht, 6500); mond.lookAt(camera.position);
     const tx = E.schattenweite * 2 / (E.schatten || 1024) * 8; sun.target.position.set(Math.round(ziel[0] / tx) * tx, ziel[1], Math.round(ziel[2] / tx) * tx); sun.position.copy(sun.target.position).addScaledVector(licht, 200); renderer.shadowMap.needsUpdate = E.stufe === 'ultra' || !(takt++ % 2);
@@ -156,9 +158,14 @@ export function grafik({ scene, camera, renderer, E, klangRegen }) {
     if (S.auto) { const g = S.auto, x = Math.sin(g.rotation.y), z = Math.cos(g.rotation.y); spot.position.set(g.position.x + x * 1.8, g.position.y + 1, g.position.z + z * 1.8); spot.target.position.set(g.position.x + x * 14, g.position.y - .2, g.position.z + z * 14); spot.intensity = 260 * UMWELT.nacht.value; } else spot.intensity = 0;
     if (regen.visible) { const c = camera.position; for (let i = 0; i < RN; i++) { const q = rs[i]; q[1] -= q[3] * dt; if (q[1] < 0) { q[1] += 18; q[0] = Math.random() * 40; q[2] = Math.random() * 40; } const x = c.x - 20 + ((q[0] - c.x) % 40 + 40) % 40, z = c.z - 20 + ((q[2] - c.z) % 40 + 40) % 40, y = c.y - 7 + q[1]; rp.set([x, y, z, x + .06, y + .5, z], i * 6); } rg.attributes.position.needsUpdate = true; }
     klangRegen?.(W.regen);
-    for (const g of w.world.grassTiles || []) g.visible = E.gras > 0 && g.boundingSphere.center.distanceTo(camera.position) < E.grasweite; for (const m of w.kacheln) m.visible = m.boundingSphere.center.distanceTo(camera.position) < m.weit * E.details + 60;
+    // Kleinteile nach Größe und Abstand ausblenden (Ebene statt visible, damit das Spiel sie weiter selbst schalten kann)
+    if (kleinT-- <= 0) { kleinT = 600; klein = []; scene.traverse(m => { if (!m.isMesh || m.isInstancedMesh || m.isSkinnedMesh || m.frustumCulled === false || m === sky || m === mond || !m.geometry.attributes.position) return; if (!m.geometry.boundingSphere) m.geometry.computeBoundingSphere(); const r = m.geometry.boundingSphere.radius * m.matrixWorld.getMaxScaleOnAxis(); if (r < 14) klein.push([m, Math.max(70, r * 130) ** 2]); }); }
+    { const c = camera.position, n = klein.length; for (let i = kleinT % 4; i < n; i += 4) { const [m, d2] = klein[i], s = m.geometry.boundingSphere?.center, e = m.matrixWorld.elements; if (!s) continue; const x = e[0] * s.x + e[4] * s.y + e[8] * s.z + e[12] - c.x, z = e[2] * s.x + e[6] * s.y + e[10] * s.z + e[14] - c.z; m.layers.mask = x * x + z * z < d2 * E.details ? 1 : 0; } }
+    for (const g of w.world.grassTiles || []) g.visible = E.gras > 0 && g.boundingSphere.center.distanceTo(camera.position) < E.grasweite; for (const m of w.kacheln) { if (m.teil) continue; const d = m.boundingSphere.center.distanceTo(camera.position); m.visible = d < m.weit * E.details + (m.rand || 60) && d >= (m.ab ? m.ab * E.details + 60 : 0); if (m.teile) { const gross = d > 420 * E.details + 170; m.visible &&= gross; for (const q of m.teile) { const e = gross ? 0 : q.boundingSphere.center.distanceTo(camera.position); q.visible = !gross && e < q.weit * E.details + 60 && e >= q.ab * E.details + 60; } } }
   }
   // Auflösung in kleinen Stufen senken, wenn die Bildrate einbricht
   function messen(fps) { if (!E.auto) return; const z = E.bildrate === 30 ? 26 : 40; if (fps < z) { langsam++; schnell = 0; } else if (fps > z + 14) { schnell++; langsam = 0; } else langsam = schnell = 0; if (langsam >= 2 && auto > .55) { auto = Math.max(.55, auto - .12); langsam = 0; groesse(); } else if (schnell >= 8 && auto < 1) { auto = Math.min(1, auto + .08); schnell = 0; groesse(); } }
-  return { tick, anwenden, groesse, messen, himmel, feuerlicht, sun, get rendern() { return P.rendern; }, hitze: x => P.U.uHitze.value = x, get nacht() { return nachtIst; }, get wetter() { return W; }, get stunde() { return std; }, get auto() { return auto; } };
+  // Zimmerlicht: im Haus übernehmen die beiden Laternenlichter, Regen fällt nur draußen
+  const zimmer = (p, drin) => { P.U.uAO.innen = drin; if (drin) regen.visible = false; if (p) { lampen[0].position.set(...p); lampen[0].intensity = 5 + 9 * UMWELT.nacht.value; lampen[1].position.set(p[0], p[1] - .3, p[2]); lampen[1].intensity = 1.5; } };
+  return { zimmer, tick, anwenden, groesse, messen, himmel, feuerlicht, sun, get rendern() { return P.rendern; }, vorbereiten: () => P.vorbereiten(scene, camera), hitze: x => P.U.uHitze.value = x, get nacht() { return nachtIst; }, get wetter() { return W; }, get stunde() { return std; }, get auto() { return auto; } };
 }

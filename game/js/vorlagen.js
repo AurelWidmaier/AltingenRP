@@ -81,7 +81,7 @@ export function vorlagen({ scene, rng, groundH, addSeg, platte, world, gib, text
   // ---------- Bahnsteig Altingen (Württ) ----------
   {
     const A = [237.11, -344.88], d = [.8235, .5673], n = [-.5673, .8235], L = 110, P2 = (t, w) => [A[0] + d[0] * t + n[0] * w, A[1] + d[1] * t + n[1] * w], ry = Math.atan2(n[0], n[1]);
-    const hoeh = []; for (let t = 0; t <= L; t += 5) hoeh.push(Math.max(...[.3, 1.8, 3.4].map(w => groundH(...P2(t, w)))) + .1); for (let k = 0; k < 4; k++) for (let i = 1; i < hoeh.length - 1; i++) hoeh[i] = Math.max(hoeh[i], (hoeh[i - 1] + hoeh[i + 1]) / 2); const y0 = t => { const q = Math.min(L, Math.max(0, t)) / 5, i = Math.min(hoeh.length - 2, q | 0); return hoeh[i] + (hoeh[i + 1] - hoeh[i]) * (q - i); };
+    const hoeh = []; for (let t = 0; t <= L; t += 5) hoeh.push(world.gleisH(...P2(t, -1.75)) + .15 + .55); const y0 = t => { const q = Math.min(L, Math.max(0, t)) / 5, i = Math.min(hoeh.length - 2, q | 0); return hoeh[i] + (hoeh[i + 1] - hoeh[i]) * (q - i); };
     platte([P2(0, .1), P2(L, .1), P2(L, 3.8), P2(0, 3.8)], (x, z) => y0((x - A[0]) * d[0] + (z - A[1]) * d[1]));
     platte([P2(0, 3.8), P2(L, 3.8), P2(L, 6.8), P2(0, 6.8)], (x, z) => { const t = (x - A[0]) * d[0] + (z - A[1]) * d[1], w = (x - A[0]) * n[0] + (z - A[1]) * n[1]; return y0(t) - (w - 3.8) * .3; });
     belag(P2(0, .5), P2(L, .5), P2(L, 3.8), P2(0, 3.8), 44, 3, 'pflaster', 0xc6c0b4, .03); belag(P2(0, 3.8), P2(L, 3.8), P2(L, 6.6), P2(0, 6.6), 44, 3, 'pflaster', 0xb5afa3, .03); belag(P2(0, 1.25), P2(L, 1.25), P2(L, 1.6), P2(0, 1.6), 44, 1, 'putz', 0xffffff, .045); belag(P2(0, .05), P2(L, .05), P2(L, .5), P2(0, .5), 44, 1, 'putz', 0xd9d8d2, .04);

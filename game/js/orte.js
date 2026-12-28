@@ -26,24 +26,12 @@ export function orte({ scene, rng, groundH, buildingAt, addSeg, world, gib, text
 
   // ---------- Rosenstraße 13 (Straßenfotos von 2019: Kreuzung Rosenstraße/Nelkenstraße) ----------
   {
-    const Y = 8.42, WEISS = 0xf4f1e8, ZA = 0xcb8a3e, W = wand([136.63, -215.91], [139.98, -223.45], Y), N = wand([139.98, -223.45], [148.92, -219.42], Y), S = wand([145.63, -211.95], [136.63, -215.91], Y);
-    const gw = boden(W), o = { c: 0xf7f6f2, bank: 0xb9a78c };
-    for (const q of [-.72, .72]) { W.fenster(W.L / 2 + q, gw + 1.75, .82, 1.3, 1, o); W.fenster(W.L / 2 + q * .95, gw + 4.55, .8, 1.25, 1, o); } W.fenster(W.L / 2, gw + 6.7, .5, .55, 1, o);
-    W.box('putz', 0xd9cdb4, W.L / 2, 4.75, .03, W.L, .14, .08);
-    const gn = boden(N, 3); for (const u of [1.6, 4.7]) N.fenster(u, gn + 1.7, 1.25, 1.25, 2, o);
-    // Vorbau mit Rundbogen und Haustür
-    const T = wand([143.13, -223.29], [141.87, -223.85], Y), gt = boden(T); T.bogen(T.L / 2, gt - .05, 1.25, 2.5, 'glatt', WEISS, .01, .06); T.bogen(T.L / 2, gt, .98, 2.28, 'bretter', 0x6b4a34, .06, .04); T.bogen(T.L / 2, gt + 1.35, .5, .75, 'glas', 0x55626c, .1, .02); for (let i = 0; i < 2; i++) T.box('stein', 0xb9b2a6, T.L / 2, gt - .02 - i * .15, .45 + i * .3, 1.7, .16, .9); kugel(T.pos(T.L / 2 + .75, gt + 2.1, .1), .1, 'glatt', 0xf4e9c8); T.schild(text('13', .3, .24, '#ffffff', { bg: '#1c4f9e', px: 128 }), T.L / 2 - .78, gt + 1.8, .05);
-    const gs = boden(S); for (const u of [1.7, 7.9]) S.fenster(u, gs + 1.75, 1.3, 1.3, 2, o); S.fenster(4.8, gs + 1.25, 2.4, 2.2, 2, { c: 0xf7f6f2 });
-    const A = V(138.03, 18.1, -219.74), B = V(147.53, 18.1, -215.56), C = V(139.86, 13.03, -223.87), D = V(149.31, 13.12, -219.61);
-    aufDach(A, B, C, D, .34, .52, .85, 1.2); const E1 = V(136.24, 13.25, -215.72), F1 = V(145.75, 13.25, -211.53); aufDach(A, B, E1, F1, .3, .5, .85, 1.2); aufDach(A, B, E1, F1, .68, .5, .85, 1.2);
-    { const p = A.clone().lerp(B, .24).lerp(C.clone().lerp(D, .24), .1); gib(kiste(.6, 2.1, .6), dreh(V(p.x, 18.15, p.z), -.414), 'putz', 0x7d6a5c); gib(kiste(.74, .1, .74), dreh(V(p.x, 19.2, p.z), -.414), 'putz', 0x5f564e); }
-    for (const [a, b] of [[C, D], [E1, F1]]) stange(a.clone().add(V(0, -.1, 0)), b.clone().add(V(0, -.1, 0)), .065, 'blech', 0x6d4a38); stange(N.pos(N.L - .12, gn, .1), N.pos(N.L - .12, 4.5, .1), .05, 'blech', 0x6d4a38);
-    stange(A.clone().lerp(B, .55), A.clone().lerp(B, .55).add(V(0, 1.5, 0)), .025, 'blech', 0x777777);
+    // Das Haus selbst mit Garten und Innenräumen steht in rosen13.js
     // Kreuzung, Mauern und Hecken
     const J = [140.36, -234.93], NU = strasse('Nelkenstraße', J, [100.45, -143.77]), NO = strasse('Nelkenstraße', J, [205.56, -319.33]), RO = strasse('Rosenstraße', [217, -196.36], [57.08, -335.79]), k = RO.findIndex(p => Math.hypot(p[0] - J[0], p[1] - J[1]) < .1), RW = RO.slice(k), RV = RO.slice(0, k + 1).reverse();
-    mauer(entlang(NU, 8, 13, -3.7), 1.0, .28, 'putz', WEISS); mauer(entlang(NU, 14.4, 22.5, -3.7), .85, .4, 'stein', 0xa89c88); mauer(entlang(NU, 24, 33, -3.7), .8, .28, 'putz', WEISS);
-    mauer(entlang(RV, 9, 12.5, 3.7), .8, .28, 'putz', WEISS); hecke(entlang(RV, 15, 40, 4), 1.5, .9, 0x4d6b38);
-    hecke(entlang(RW, 6, 34, -4), 1.5, 1.0, 0x3c5531); hecke(entlang(NU, 6.5, 19, 4), 1.45, 1.0, 0x3c5531);
+    hecke(entlang(RV, 23, 40, 4), 1.5, .9, 0x4d6b38);
+    // Nr. 15: Mauer aus hellem Kalkstein mit Pfeilern und dunklem Stabgitter
+    for (const P of [entlang(RW, 6, 34, -4), entlang(NU, 6.5, 30, 4)]) { mauer(P, .5, .32, 'stein', 0xe6d8b8); for (let i = 1; i < P.length; i++) { const a = P[i - 1], b = P[i]; if ([a, b].some(q => buildingAt(...q) || rand(...q) < .35)) continue; const A = V(a[0], groundH(...a), a[1]), B = V(b[0], groundH(...b), b[1]); if (i % 3 === 1) { gib(kiste(.5, 1.7, .5), dreh(V(A.x, A.y + .45, A.z), Math.atan2(-(b[1] - a[1]), b[0] - a[0])), 'stein', 0xe6d8b8); gib(kiste(.58, .07, .58), dreh(V(A.x, A.y + 1.33, A.z), Math.atan2(-(b[1] - a[1]), b[0] - a[0])), 'putz', 0xd9d6ce); } for (const h of [.62, 1.12]) stange(A.clone().add(V(0, h, 0)), B.clone().add(V(0, h, 0)), .022, 'blech', 0x25292c); for (let k = 0; k < 11; k++) { const q = A.clone().lerp(B, (k + .5) / 11); stange(q.clone().add(V(0, .55, 0)), q.clone().add(V(0, 1.15, 0)), .011, 'blech', 0x25292c); } } }
     hecke(entlang(RW, 8, 34, 4.1), 3.1, 1.15, 0x4a6a35, -.62); hecke(entlang(NO, 8, 23, -4.1), 3.0, 1.15, 0x4a6a35, .62); hecke(entlang(NO, 9, 40, 4), 2.1, 1.1, 0x46663a);
     // Garten von Nr. 15: rote Ahorne, Ginkgo, Säulenzypressen
     for (const [d, s, h, br, c] of [[7.5, -6.6, 3.0, 1.7, 0x7a3040], [12, -6.4, 3.4, 1.8, 0x6e2c3e], [25, -6.4, 3.2, 1.8, 0x7e3a46]]) { const p = [s, s + .6, s + 1].map(v => entlang(RW, d, d, v)[0]).find(v => !buildingAt(...v)); if (!p) continue; strauch(p[0], p[1], h, br, c, 1.2); } { const p = entlang(NU, 14, 14, 6.6)[0]; strauch(p[0], p[1], 4.4, 1.7, 0xb8a83a, 1.8); const q = entlang(NU, 9.5, 9.5, 6.4)[0], y = groundH(...q); for (const e of [0, .9]) if (!buildingAt(q[0] + e, q[1])) gib(new THREE.ConeGeometry(.55, 3.4 - e, 9, 5), I(q[0] + e, y + 1.6, q[1]), 'hecke', 0x35502c); }
@@ -54,28 +42,6 @@ export function orte({ scene, rng, groundH, buildingAt, addSeg, world, gib, text
     for (const [a, b, bogen] of [[[122.99, -234.61], [126.02, -232.5], 0], [[126.02, -232.5], [122.4, -227.28], 1], [[119.21, -241.75], [125.12, -237.62], 0], [[125.12, -237.62], [122.99, -234.61], 0]]) { const f = wand(a, b, 8.03), g = boden(f), w = { c: 0xf7f6f2, bank: 0xb9b2a6 }; if (bogen) { f.fenster(f.L / 2 - 1.3, g + 1.6, 1.1, 1.3, 1, w); f.fenster(f.L / 2 + 1.3, g + 1.6, 1.1, 1.3, 1, w); f.bogen(f.L / 2, g + 3.3, 1.7, 1.9, 'glatt', 0xf7f6f2, .01, .05); f.bogen(f.L / 2, g + 3.4, 1.5, 1.7, 'glas', 0x55626c, .05, .03); f.box('glatt', 0xf7f6f2, f.L / 2, g + 4.2, .1, .07, 1.6, .05); f.box('glatt', 0xf7f6f2, f.L / 2, g + 4.2, .1, 1.5, .07, .05); } else { f.fenster(f.L / 2, g + 1.7, Math.min(1.3, f.L - 1.2), 1.25, f.L > 4 ? 2 : 1, w); if (f.L > 5) f.fenster(f.L / 2, g + 4.5, 1.1, 1.2, 2, w); } }
     // Garagen am Haus Nelkenstraße 7
     { const G = wand([148.26, -262.2], [143.65, -256.22], 10.57), g = boden(G); for (const [u, c] of [[2, 0xe9ebec], [5.3, 0x7d858c]]) { G.box('rippen', c, u, g + 1.1, .06, 2.6, 2.2, .06); G.box('putz', 0xb5573a, u + 1.5, g + 1.2, .08, .25, 2.5, .2); } G.box('blech', 0xc4cacc, G.L / 2, g + 2.75, .5, G.L, .12, 1.1); }
-  }
-
-  // ---------- Autohaus Roland Asch, Talstraße 19 (Straßenfotos von 2019) ----------
-  {
-    const b = haus('Talstraße 19'), P = b.g[0], Y = 4.45, BL = 0x2f5273, mitte = [22, -205], raus = (p, q) => { const m = [(p[0] + q[0]) / 2, (p[1] + q[1]) / 2]; return [m[0] * 2 - mitte[0], m[1] * 2 - mitte[1]]; };
-    const VO = P.filter((_, i) => i <= 4 || i >= 11), HI = [[32.43, -196.33], [33.15, -195.13], [6.64, -177.22], [-.07, -172.69], [-6.92, -182.53], [12.6, -195.84]];
-    block(HI, 2.6, 8.7, 'rippen', 0xd3d7d9, { kante: BL, hoehe: .35 }); block(P.slice(0, 6).concat(P.slice(10)), 7.55, 9.05, 'blech', BL, { kante: 0x1f3a54, vor: .1 });
-    const SR = [[12.6, -195.84], [8.2, -203.6], [14.2, -213.6], [22.6, -218.6], [27.6, -211.6], [30.8, -204.6], [31.4, -196.9]];
-    block(SR, 2.6, 7.6, 'putz', 0xdfe2e2, { kante: null });
-    for (let i = 1; i < SR.length - 1; i++) { const f = wand(SR[i], SR[i + 1], Y, raus(SR[i], SR[i + 1])); f.fenster(f.L / 2, 1.5, f.L - .35, 2.85, Math.max(2, Math.round(f.L / 1.7)), { c: 0x2c4a66, quer: .74, st: .1 }); }
-    { const f = wand(SR[4], SR[5], Y, raus(SR[4], SR[5])); f.box('blech', 0xd9dde0, f.L / 2, 1.2, .1, 2.1, 2.4, .08); f.box('glas', 0x62727c, f.L / 2, 1.2, .15, 1.9, 2.2, .03); f.box('blech', 0xd9dde0, f.L / 2, 1.2, .18, .07, 2.3, .04); }
-    // Stützen unter dem blauen Vordach
-    for (const p of [[28, -214.6], [34.0, -205.4], [36.4, -200.6], [23.8, -221], [14.4, -215.2]]) stange(V(p[0], groundH(...p), p[1]), V(p[0], 7.6, p[1]), .11, 'blech', BL);
-    // Schriftzüge
-    const kante = (a, c) => wand(a, c, Y, raus(a, c)), K1 = kante([23.91, -222.43], [28.44, -215.9]), K2 = kante([35.61, -205.59], [32.64, -209.86]), K3 = kante([13.88, -215.58], [23.91, -222.43]);
-    K1.schild(text('Autohaus Roland Asch', 6.6, .8, '#ffffff'), K1.L / 2, 3.85, .22); K3.schild(text('AUTOHAUS ASCH', 7.6, .95, '#ffffff'), K3.L / 2, 3.85, .22); K2.schild(text('Asch', 2.4, .9, '#ffffff'), K2.L / 2, 3.85, .22);
-    const tafel = (p, ry, hoch) => { const y = groundH(p.x, p.z); if (hoch) { stange(V(p.x, y, p.z), V(p.x, y + 2.2, p.z), .09, 'blech', 0x9aa1a6); } const yy = hoch ? y + 2.6 : p.y; gib(kiste(1.5, 1.35, .22), dreh(V(p.x, yy, p.z), ry), 'glatt', 0xf2f4f5); for (const f of [0, Math.PI]) { const g = new THREE.Group(); g.position.set(p.x, yy, p.z); g.rotation.y = ry + f; const e = new THREE.Mesh(new THREE.CircleGeometry(.5, 32), new THREE.MeshStandardMaterial({ color: 0x123f86, roughness: .4 })); e.scale.set(1.25, .52, 1); e.position.set(0, .25, .12); const t = text('Ford', .8, .34, '#ffffff', { font: 'italic bold 100px Georgia', px: 256 }); t.position.set(0, .26, .13); const s = text('Service', 1.1, .28, '#2a3238', { px: 256 }); s.position.set(0, -.4, .12); g.add(e, t, s); scene.add(g); } };
-    { const q = K2.pos(.2, 3.85, .95); tafel(q, K2.ry + Math.PI / 2, false); }
-    const TA = strasse('Talstraße', [114.9, -392.45], [168.8, -67.27]), L0 = TA.findIndex(p => p[1] > -205); const am = (d, s) => entlang(TA.slice(L0), d, d, s)[0];
-    { const p = am(3, 4.3); tafel(V(p[0], 0, p[1]), Math.atan2(.66, .75), true); addSeg([p[0] - .4, p[1]], [p[0] + .4, p[1]]); }
-    // Fahnen
-    for (const d of [8.5, 20]) { const p = am(d, 4.1), y = groundH(...p); if (buildingAt(...p)) continue; stange(V(p[0], y, p[1]), V(p[0], y + 6.4, p[1]), .045, 'blech', 0xe3e6e8); const g = new THREE.PlaneGeometry(1.05, 2.9, 6, 10), q = g.attributes.position; for (let i = 0; i < q.count; i++) q.setZ(i, Math.sin(q.getX(i) * 4 + q.getY(i) * 1.6) * .1); g.computeVertexNormals(); gib(g, dreh(V(p[0] + .4, y + 4.8, p[1] - .4), .8), 'glatt', 0x5fa9d6); addSeg([p[0] - .1, p[1]], [p[0] + .1, p[1]]); }
   }
 
   // ---------- Evangelische Kirche, Hechinger Straße 3 (Fotos: Wikimedia Commons) ----------

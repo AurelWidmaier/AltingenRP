@@ -8,7 +8,7 @@ export function aufgaben(ctx) {
   const { scene, W, S, camera, klang, toast, rollen, orte } = ctx; let A = null;
   const H = (x, z) => W.groundH(x, z), look = id => rollen.find(r => r.id === id).look, dist = (a, b) => Math.hypot(a.x - b.x, a.z - b.z);
   const npc = (l, x, z) => { const g = person(l); [x, z] = W.freeNear(x, z, .5); g.position.set(x, H(x, z), z); scene.add(g); return { g, x, z, v: 0, nass: 0 }; };
-  const geh = (n, tx, tz, v, dt) => { const d = Math.hypot(tx - n.x, tz - n.z); if (d < .15) { n.v = 0; return true; } n.v = v; const p = { x: n.x + (tx - n.x) / d * Math.min(d, v * dt), z: n.z + (tz - n.z) / d * Math.min(d, v * dt) }; W.collide(p, .3); n.x = p.x; n.z = p.z; n.g.rotation.y = Math.atan2(tx - n.x, tz - n.z); return false; };
+  const geh = (n, tx, tz, v, dt) => { const d = Math.hypot(tx - n.x, tz - n.z); if (d < .15) { n.v = 0; return true; } n.v = v; const p = { x: n.x + (tx - n.x) / d * Math.min(d, v * dt), z: n.z + (tz - n.z) / d * Math.min(d, v * dt) }; W.collide(p, .3, true); n.x = p.x; n.z = p.z; n.g.rotation.y = Math.atan2(tx - n.x, tz - n.z); return false; };
   const zeig = (n, dt) => { n.g.position.set(n.x, H(n.x, n.z), n.z); n.g.animate(dt, n.v); };
   const pathI = (x, z) => W.path.reduce((b, q, i) => Math.hypot(q[0] - x, q[2] - z) < Math.hypot(W.path[b][0] - x, W.path[b][2] - z) ? i : b, 0);
   // Wasserbomben und Spritzer

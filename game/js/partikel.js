@@ -1,6 +1,6 @@
 // Flammen, Rauch, Wasser, Dampf und Funken in einem einzigen Zeichenaufruf
 import * as THREE from 'three';
-export const FLAMME = 0, RAUCH = 1, WASSER = 2, DAMPF = 3, FUNKE = 4;
+export const FLAMME = 0, RAUCH = 1, WASSER = 2, DAMPF = 3, FUNKE = 4, SPLITTER = 5, LAUB = 6;
 export function partikel(scene, max = 1500) {
   const c = document.createElement('canvas'); c.width = c.height = 128; const g = c.getContext('2d'); g.fillStyle = '#000'; g.fillRect(0, 0, 128, 128);
   // Wolkige Vorlage: viele weiche Kreise, zum Rand hin ausgeblendet
@@ -11,14 +11,15 @@ export function partikel(scene, max = 1500) {
   const mat = new THREE.ShaderMaterial({
     uniforms: { t: { value: tex }, uTag: { value: 1 } }, transparent: true, depthWrite: false, blending: THREE.CustomBlending, blendEquation: THREE.AddEquation, blendSrc: THREE.OneFactor, blendDst: THREE.OneMinusSrcAlphaFactor,
     vertexShader: `attribute vec4 aA,aB;attribute vec3 aC;varying vec2 vU;varying vec4 vB;varying float vW;void main(){vB=aB;vec4 m=viewMatrix*vec4(aA.xyz,1.);vec2 p=position.xy;vU=p*.5+.5;
-      if(aB.x>1.5&&aB.x<2.5||aB.x>3.5){vec3 v=(viewMatrix*vec4(aC,0.)).xyz;float l=length(v.xy);vec2 d=l>.01?v.xy/l:vec2(0.,1.),n=vec2(d.y,-d.x);m.xy+=n*p.x*aA.w+d*p.y*(aA.w+l*.034);}
-      else{float s=sin(aB.z),c=cos(aB.z);vec2 q=mat2(c,s,-s,c)*p;if(aB.x<.5)q=vec2(p.x*.8,p.y*1.45);m.xy+=q*aA.w;}
+      if(aB.x>1.5&&aB.x<2.5||aB.x>3.5&&aB.x<4.5){vec3 v=(viewMatrix*vec4(aC,0.)).xyz;float l=length(v.xy);vec2 d=l>.01?v.xy/l:vec2(0.,1.),n=vec2(d.y,-d.x);m.xy+=n*p.x*aA.w+d*p.y*(aA.w+l*.034);}
+      else{float w=aB.z+(aB.x>4.5?aB.y*14.:0.),s=sin(w),c=cos(w);if(aB.x>4.5&&aB.x<5.5)p.x*=.28;vec2 q=mat2(c,s,-s,c)*p;if(aB.x<.5)q=vec2(p.x*.8,p.y*1.45);m.xy+=q*aA.w;}
       vW=-m.z;gl_Position=projectionMatrix*m;}`,
     fragmentShader: `uniform sampler2D t;uniform float uTag;varying vec2 vU;varying vec4 vB;varying float vW;void main(){float a=vB.y,k=vB.x,z=vB.w;vec2 q=vU*2.-1.;float r=1.-smoothstep(.35,1.,length(q));vec4 o;
       if(k<.5){float n=texture2D(t,vU*vec2(.75,.6)+vec2(z,z*.7-a*.5)).r+texture2D(t,vU*1.4+vec2(-z,-a*.9)).r*.5;float f=(1.-smoothstep(.1,1.,abs(q.x)*(1.15+vU.y*1.3)))*smoothstep(0.,.22,vU.y)*(1.-smoothstep(.25,1.,vU.y));float d=smoothstep(.12+a*.55,.6+a*.55,f*(.35+n));vec3 c=mix(vec3(3.4,.5,.04),vec3(7.5,3.1,.55),smoothstep(.35,.95,d)*(1.-a));o=vec4(c*d*(1.-a*.55),d*.22);}
       else if(k<1.5){float n=texture2D(t,vU*.8+z).r;float d=r*smoothstep(.05,.6,n)*(1.-a)*smoothstep(0.,.12,a)*.5;vec3 c=mix(vec3(.05,.045,.04),vec3(.34,.34,.35),a)*(.12+uTag);o=vec4(c*d,d);}
       else if(k<2.5){float d=(1.-smoothstep(.2,1.,length(q)))*(.95-.5*a);o=vec4(vec3(.86,1.,1.14)*(.25+uTag*1.75)*d,d*.85);}
       else if(k<3.5){float d=r*(.35+texture2D(t,vU*.7+z).r)*(1.-a)*.3;o=vec4(vec3(1.15)*(.15+uTag)*d,d);}
+      else if(k>4.5){float d=(k>5.5?step(length(q*vec2(1.,1.7)),1.):1.)*(1.-smoothstep(.8,1.,a));vec3 c=k>5.5?mix(vec3(.05,.13,.02),vec3(.14,.27,.05),z):mix(vec3(.13,.07,.035),vec3(.3,.19,.1),z);o=vec4(c*(.06+uTag*1.7)*d,d);}
       else{float d=(1.-smoothstep(.1,1.,length(q)))*(1.-a);o=vec4(vec3(12.,4.5,.9)*d,0.);}
       o*=smoothstep(.25,1.1,vW);gl_FragColor=o;}`,
   });

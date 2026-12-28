@@ -1,0 +1,4 @@
+// node startet.mjs <port> -> lädt das Spiel und meldet Fehler
+import puppeteer from 'puppeteer-core';
+const b = await puppeteer.launch({ executablePath: 'C:/Program Files/Google/Chrome/Application/chrome.exe', headless: true, args: ['--use-angle=d3d11', '--enable-gpu', '--ignore-gpu-blocklist'] });
+try { const p = await b.newPage(); p.on('pageerror', e => console.log('[pageerror]', e.message)); p.on('response', r => r.status() >= 400 && console.log(r.status(), r.url())); await p.goto(`http://localhost:${process.argv[2]}/?test=1&q=niedrig`); await p.waitForFunction('window.__game', { timeout: 35000 }); await p.evaluate(() => __game.start()); await new Promise(r => setTimeout(r, 1500)); console.log('läuft', await p.evaluate(() => JSON.stringify({ haeuser: __game.W.stats.haeuser, titel: document.title, play: document.getElementById('play').textContent }))); } finally { await b.close(); }

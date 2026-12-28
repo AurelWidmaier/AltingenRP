@@ -8,7 +8,7 @@ A=[p for p in F if p.startswith('Assets/Animations') and p.endswith('.fbx')]
 print([p.split('/',2)[2] for p in A if any(k in p for k in('walk_neutral','run_neutral','run_','jump','sprint','fall','walk_drunk','crouch_walk','jog','box','hit','throw','drive'))][:90])
 L=[p for w in WER for p in F if f'/{w}/' in p and p.startswith('Assets/') and (p.endswith(f'Export/{w}.fbx') or p.endswith(('_color.tga','_normal.tga')))]
 M=[p for p in A if any(p.split('/')[-1]==w+'.max.fbx' for w in WAS)]
-M+=[p for p in A if '_xy/' in p and any(p.split('/')[-1]==w+'.max.fbx' for w in('m_walk_neutral','f_walk_neutral','m_run_neutral','f_run_neutral','m_walk_neutral_01','m_run_neutral_01'))]
+M+=[p for p in A if '_xy/' in p and any(p.split('/')[-1]==w+'.max.fbx' for w in('m_walk_neutral','f_walk_neutral','m_run_neutral','f_run_neutral','m_walk_neutral_01','m_run_neutral_01','m_run_fast_01'))]
 def hol(p):
     n=p.split('/')[-1];w=p.split('/')[3] if 'Avatars' in p else '';d=f'geodata/rb/a/{w}' if w else 'geodata/rb/m';os.makedirs(d,exist_ok=True);z=f'{d}/{n}'.replace('.tga','.png')
     if os.path.exists(z):return

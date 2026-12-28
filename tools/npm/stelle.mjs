@@ -1,0 +1,6 @@
+// node stelle.mjs x,z ... -> Draufsicht: Hindernisse (Zaun niedrig/hoch) und Häuser rund um einen Punkt
+import puppeteer from 'puppeteer-core';
+const b = await puppeteer.launch({ executablePath: 'C:/Program Files/Google/Chrome/Application/chrome.exe', headless: true, args: ['--use-angle=d3d11', '--enable-gpu', '--ignore-gpu-blocklist'] });
+try { const p = await b.newPage(); await p.setViewport({ width: 640, height: 360 }); await p.goto('http://localhost:8431/?test=1&q=niedrig'); await p.waitForFunction('window.__game', { timeout: 30000 });
+  for (const a of process.argv.slice(2)) { const [x, z] = a.split(',').map(Number); console.log(a + '\n' + await p.evaluate((x, z) => { const W = __game.W, o = []; for (let j = -14; j <= 14; j++) { let r = ''; for (let i = -28; i <= 28; i++) { const X = x + i * .7, Z = z + j * 1.2, t = h => { const q = { x: X, z: Z }; W.collide(q, .45, h); return Math.hypot(q.x - X, q.z - Z) > .01; }; const au = __game.autos.some(g => Math.hypot(g.position.x - X, g.position.z - Z) < 1.2); r += !i && !j ? 'X' : au ? 'A' : W.buildingAt(X, Z) ? '#' : t(true) ? 'H' : t(false) ? 'n' : W.roadsAt(X, Z).some(s => W.segD(X, Z, s)[0] < s.r.w / 2) ? '.' : ' '; } o.push(r); } return o.join('\n'); }, x, z)); }
+} finally { await b.close(); }

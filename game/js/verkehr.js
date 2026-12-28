@@ -10,6 +10,7 @@ export function verkehr({ scene, W, S, TON }) {
   const stelle = (x, z) => { let b = 0, bd = 1e9; for (let i = 0; i < P.length; i++) { const d = Math.hypot(P[i][0] - x, P[i][2] - z); if (d < bd) { bd = d; b = i; } } return len[b]; };
   const heran = (x, z) => { const s = stelle(x, z); for (const g of wagen) if (Math.abs(g.s - s) > 190 || g.gemessen && Math.abs(g.s - s) > 90) { const seite = s < 170 ? 1 : s > L - 170 ? -1 : Math.random() < .5 ? 1 : -1, n = s + seite * (150 + Math.random() * 30); if (wagen.some(o => o !== g && Math.abs(o.s - n) < 26)) continue; g.s = Math.max(7, Math.min(L - 7, n)); g.r = -seite; tempo(g); g.v = g.ziel; setz(g); } };
   function tick(dt, leute) {
+    if (api.aus) { for (const g of wagen) { g.visible = false; g.position.set(9e3, -90, 9e3); } TON.stille('verkehr'); return; }
     for (const g of wagen) {
       const s = Math.sin(g.rotation.y), c = Math.cos(g.rotation.y); let frei = 99; const pruef = (x, z, br = 1.5) => { const a = (x - g.position.x) * s + (z - g.position.z) * c, q = Math.abs((x - g.position.x) * c - (z - g.position.z) * s); if (a > 0 && a < (g.v > 12 ? 40 : 22) && q < br) frei = Math.min(frei, a - 3.4); };
       pruef(S.x, S.z, S.auto ? 2 : 1.7); const steht = frei; for (const w of leute) pruef(w.g.position.x, w.g.position.z, 1.2); for (const o of wagen) if (o !== g && o.r === g.r) pruef(o.position.x, o.position.z);
@@ -19,5 +20,5 @@ export function verkehr({ scene, W, S, TON }) {
     }
     const n = wagen.reduce((a, b) => a.d < b.d ? a : b), [v, p] = TON.ort(n.position.x, n.position.z, 55); if (n.d < 70) TON.motor('verkehr', 'pkw', n.v, n.v > 2, v, p); else TON.stille('verkehr');
   }
-  return { tick, wagen, raser, heran };
+  const api = { tick, wagen, raser, heran, aus: false }; return api;
 }

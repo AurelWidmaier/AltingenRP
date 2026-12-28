@@ -1,0 +1,3 @@
+// node hoehen.mjs "js-Ausdruck mit G=__game" -> Wert ausgeben
+import puppeteer from 'puppeteer-core'; const b = await puppeteer.launch({ executablePath: 'C:/Program Files/Google/Chrome/Application/chrome.exe', headless: true, args: ['--use-angle=d3d11', '--enable-gpu', '--ignore-gpu-blocklist'] });
+try { const p = await b.newPage(); p.on('pageerror', e => console.log('[Fehler]', e.stack.slice(0, 600))); await p.goto((process.env.URL_ || 'http://localhost:8431') + '/?test=1&q=niedrig'); await p.waitForFunction('window.__game', { timeout: 40000 }); console.log(await p.evaluate(s => { window.__manual = true; const G = __game; return eval('(()=>{' + s + '})()'); }, process.argv[2])); } finally { await b.close(); }

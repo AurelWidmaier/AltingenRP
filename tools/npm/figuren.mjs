@@ -1,0 +1,28 @@
+// node figuren.mjs -> wandelt Rocketbox-FBX in schlanke GLB (game/figuren) und Bewegungen in bewegung.json um
+import puppeteer from 'puppeteer-core'; import http from 'http'; import fs from 'fs'; import path from 'path';
+const R = path.resolve('../..'), OUT = R + '/game/figuren'; fs.mkdirSync(OUT, { recursive: true });
+const S = http.createServer((q, r) => { try { r.end(fs.readFileSync(path.join(R, decodeURIComponent(q.url.split('?')[0])))); } catch { r.writeHead(404); r.end(); } }); S.on('request', (q, r) => { }); await new Promise(f => S.listen(8499, '127.0.0.1', f));
+fs.writeFileSync(R + '/tools/npm/konv.html', `<script type="importmap">{"imports":{"three":"/tools/npm/node_modules/three/build/three.module.js","three/addons/":"/tools/npm/node_modules/three/examples/jsm/"}}</script>`);
+const b = await puppeteer.launch({ executablePath: 'C:/Program Files/Google/Chrome/Application/chrome.exe', headless: true, args: ['--use-angle=d3d11'] });
+const html = fs.readFileSync(R + '/tools/npm/konv.html', 'utf8');
+const seite = async () => { const p = await b.newPage(); p.on('pageerror', e => console.log('[pageerror]', e.message)); await p.setRequestInterception(true); p.on('request', q => q.url().endsWith('konv.html') ? q.respond({ status: 200, contentType: 'text/html', body: html }) : q.url().endsWith('.js') ? q.respond({ status: 200, contentType: 'text/javascript', body: fs.readFileSync(path.join(R, new URL(q.url()).pathname)) }) : q.continue()); await p.goto('http://127.0.0.1:8499/konv.html'); return p; };
+try {
+  const wer = fs.readdirSync(R + '/geodata/rb/a'), p = await seite(), info = {};
+  const arbeit = async (p, w) => { const dir = R + '/geodata/rb/a/' + w; if (!fs.existsSync(`${dir}/${w}.fbx`)) return console.log(w, 'fehlt');
+    const a = await p.evaluate(async w => {
+      const THREE = await import('three'), { FBXLoader } = await import('three/addons/loaders/FBXLoader.js'), { GLTFExporter } = await import('three/addons/exporters/GLTFExporter.js');
+      const { mergeVertices } = await import('three/addons/utils/BufferGeometryUtils.js'); const m = new THREE.LoadingManager(); m.setURLModifier(u => /fbx$/.test(u) ? u : 'data:image/gif;base64,R0lGODlhAQABAAAAACwAAAAAAQABAAA=');
+      const o = await new FBXLoader(m).loadAsync(`/geodata/rb/a/${w}/${w}.fbx`), info = { mat: [], knochen: 0, meshes: 0, verts: 0 }; const tex = x => (x?.name || x?.image?.src || '') + '';
+      o.traverse(q => { if (q.isMesh) { info.meshes++; info.verts += q.geometry.attributes.position.count; const M = [].concat(q.material).map(x => { const n = x.name; info.mat.push([n, tex(x.map), x.transparent]); return new THREE.MeshStandardMaterial({ name: n }); }); q.material = M.length > 1 ? M : M[0]; q.geometry.deleteAttribute('color'); for (const k of Object.keys(q.geometry.attributes)) if (/uv\d|color/.test(k)) q.geometry.deleteAttribute(k); const wq = q.geometry.attributes.skinWeight; q.geometry = mergeVertices(q.geometry, 1e-3); info.verts = q.geometry.attributes.position.count; } if (q.isBone) info.knochen++; });
+      const bb = new THREE.Box3().setFromObject(o); info.box = [bb.min.toArray(), bb.max.toArray()].map(v => v.map(x => +x.toFixed(2))); info.skala = o.scale.toArray();
+      const buf = await new GLTFExporter().parseAsync(o, { binary: true, animations: [] }); let s = ''; const u = new Uint8Array(buf); for (let i = 0; i < u.length; i += 32768) s += String.fromCharCode(...u.subarray(i, i + 32768)); info.glb = btoa(s); return info; }, w);
+    fs.writeFileSync(`${OUT}/${w}.glb`, Buffer.from(a.glb, 'base64')); delete a.glb; info[w] = a; };
+  const P = [p, await seite(), await seite()]; let i = 0; await Promise.all(P.map(async p => { while (i < wer.length) { const w = wer[i++]; try { await arbeit(p, w); } catch (e) { console.log(w, e.message.slice(0, 200)); } } }));
+  console.log(JSON.stringify(info.Police_Male_01), JSON.stringify(info.Female_Adult_01)); console.log(Object.entries(info).map(([k, v]) => k + ' ' + v.verts + ' ' + v.box[1][1]).join('\n'));
+  // Bewegungen: Drehungen je Knochen mit 20 Bildern je Sekunde
+  const B = {}; const bw = fs.readdirSync(R + '/geodata/rb/m'); i = 0; await Promise.all(P.map(async p => { while (i < bw.length) { const f = bw[i++]; B[f.replace('.max.fbx', '')] = await p.evaluate(async f => {
+    const THREE = await import('three'), { FBXLoader } = await import('three/addons/loaders/FBXLoader.js'); const o = await new FBXLoader().loadAsync('/geodata/rb/m/' + f), c = o.animations.reduce((a, b) => b.duration > a.duration ? b : a), D = Math.min(c.duration, 9), n = Math.round(D * 20) + 1, T = {};
+    for (const t of c.tracks) { const [k, art] = t.name.split('.'); if (/Finger|Nub|Footsteps|Eye|Lip|Brow|Cheek|Tongue|Jaw|MMouth|MJaw/i.test(k) && !/Finger[0-4]$/.test(k)) continue; if (art === 'scale' || art === 'position' && !/^Bip0?1$/.test(k) && !/Pelvis/.test(k)) continue; const ip = t.createInterpolant(), a = []; for (let j = 0; j < n; j++) { const v = ip.evaluate(j / 20); for (const x of v) a.push(Math.round(x * (art === 'position' ? 1000 : 10000)) / (art === 'position' ? 1000 : 10000)); } T[k + '.' + art] = a; }
+    return { d: (n - 1) / 20, voll: c.duration, n, T }; }, f); } }));
+  fs.writeFileSync(OUT + '/bewegung.json', JSON.stringify(B)); console.log(Object.entries(B).map(([k, v]) => `${k} ${v.voll.toFixed(2)} s ${Object.keys(v.T).length} Spuren ${Object.keys(v.T).filter(q => q.endsWith('position'))} ${(v.T['Bip01.position'] || []).slice(0, 3)} -> ${(v.T['Bip01.position'] || []).slice(-3)}`).join('\n'));
+} finally { await b.close(); S.close(); fs.unlinkSync(R + '/tools/npm/konv.html'); }
