@@ -6,7 +6,7 @@ Reihenfolge: 1. Mehrspieler-Grundlage, 2. Grafik, Animationen und Karte, 3. Miss
 
 ## A. Liefern und Transport
 1. Erste Fuhre (S/K): Heuballen zum Hof bringen. Tutorial.
-2. Holz aus dem Schönbuch (S/K): Stämme laden, sichern, nichts verlieren.
+2. Holz aus dem Schönbuch ✔ (S/K): Stämme laden, sichern, nichts verlieren.
 3. Rohe Eier (S/K): 200 Eier über Feldwege, jeder Stoß kostet Geld.
 4. Hochzeitstorte (S/K): Fünf Stockwerke, Kurven sanft fahren.
 5. Schwertransport (K 2-4): Riesiges Bauteil durch den Ortskern, die anderen sperren Kreuzungen und räumen Autos weg.
@@ -16,16 +16,16 @@ Reihenfolge: 1. Mehrspieler-Grundlage, 2. Grafik, Animationen und Karte, 3. Miss
 9. Geheimes Paket (S/K): Nicht öffnen. Es bewegt sich und macht Geräusche.
 
 ## B. Bergen und Gelände
-10. Traktor im Matsch (S/K): Mit der Seilwinde aus der Ammerwiese ziehen.
+10. Traktor im Matsch ✔ (S/K): Mit der Seilwinde aus der Ammerwiese ziehen.
 11. Bus am Hang (K 2-4): Von mehreren Seiten sichern, bevor er abrutscht.
 12. Auto im Fluss (S/K): Mit Kran oder Winde bergen, das Wasser steigt.
-13. Abschleppkönig (S/V): Falschparker abschleppen, die meisten gewinnen.
+13. Abschleppkönig ✔ (S/V): Falschparker abschleppen, die meisten gewinnen.
 14. Blackout im Wald (S/K): Nachts Vermisste finden, nur mit Scheinwerfern.
 15. Schneechaos (S/K): Straßen räumen, damit der Notarzt durchkommt.
 
 ## C. Verfolgung und Action
 16. Der Brezeldieb (S/K): Verfolgung durch enge Gassen.
-17. Traktor außer Kontrolle (S/K): Auf das fahrende Fahrzeug springen, stoppen.
+17. Traktor außer Kontrolle ✔ (S/K): Auf das fahrende Fahrzeug springen, stoppen.
 18. Zugüberfall (K 2-4): Einer fährt neben der Bahn, einer springt auf, einer koppelt den Waggon ab.
 19. Flucht durchs Maisfeld (S/V): Entkommen, während ein Mähdrescher den Mais und damit die Deckung wegmäht.
 20. Konvoi beschützen (K 2-4): Festwagen gegen Saboteure verteidigen.
@@ -43,9 +43,9 @@ Reihenfolge: 1. Mehrspieler-Grundlage, 2. Grafik, Animationen und Karte, 3. Miss
 
 ## E. Schleichen, Rätsel und Verkleidung
 30. Maibaum klauen (K 2-4): Wachen ablenken, langen Baum leise abtransportieren.
-31. Undercover beim Dorffest (S/K): Als Kellner den Verdächtigen belauschen.
-32. Rathaus bei Nacht (S/K): Akte finden, Lichtkegel und Hausmeister meiden.
-33. Der falsche Bürgermeister (S): Doppelgänger anhand von Hinweisen entlarven.
+31. Undercover beim Dorffest ✔ (S/K): Als Kellner den Verdächtigen belauschen.
+32. Rathaus bei Nacht ✔ (S/K): Akte finden, Lichtkegel und Hausmeister meiden.
+33. Der falsche Bürgermeister ✔ (S): Doppelgänger anhand von Hinweisen entlarven.
 34. Schatz unter Altingen (S/K): Alte Karte, Kellergänge, Schalterrätsel.
 35. Kornkreise (S/K): Nachts Spuren folgen. Aliens oder nur ein Landwirt?
 
@@ -57,8 +57,8 @@ Reihenfolge: 1. Mehrspieler-Grundlage, 2. Grafik, Animationen und Karte, 3. Miss
 40. Oma hat es eilig (S/K): Taxifahrt, sie verlangt Sprünge und Drifts. ✔
 
 ## G. Reine Multiplayer-Modi
-41. Räuber und Gendarm (V 4-16): Beute sichern oder Räuber fangen.
-42. Heißer Brezelwagen (V 2-16): Wer den Wagen am längsten behält, gewinnt.
+41. Räuber und Gendarm ✔ (V 4-16): Beute sichern oder Räuber fangen.
+42. Heißer Brezelwagen ✔ (V 2-16): Wer den Wagen am längsten behält, gewinnt.
 43. Traktor-Fußball (V 2-8): Zwei Teams, ein riesiger Ball. ✔
 44. Der Saboteur (V 4-10): Gemeinsamer Auftrag, einer arbeitet heimlich dagegen.
 45. Verstecken (V 4-16): Versteckte tarnen sich als Gegenstände im Dorf.

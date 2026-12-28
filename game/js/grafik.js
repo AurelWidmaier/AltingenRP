@@ -138,16 +138,17 @@ export function grafik({ scene, camera, renderer, E, klangRegen }) {
   // Regen: kurze Striche in einem Kasten um die Kamera
   const RN = 1500, rp = new Float32Array(RN * 6), rs = Array.from({ length: RN }, () => [Math.random() * 40, Math.random() * 18, Math.random() * 40, 15 + Math.random() * 6]), rg = new THREE.BufferGeometry(); rg.setAttribute('position', new THREE.BufferAttribute(rp, 3)); const regen = new THREE.LineSegments(rg, new THREE.LineBasicMaterial({ color: 0xc9d8e6, transparent: true, opacity: .33, depthWrite: false })); regen.frustumCulled = false; regen.visible = false; scene.add(regen);
   const dir = new THREE.Vector3(), licht = new THREE.Vector3(), W = { ...WETTER.klar }, c1 = new THREE.Color(), c2 = new THREE.Color(); let std = ZEITEN[E.tageszeit] ?? 10, envEl = 9, envG = 9, wT = 0, wIst = 'klar', takt = 0, bel = .5, auto = 1, langsam = 0, schnell = 0;
+  let zwang = null, vorher = 10; const erzwinge = h => { if (h != null && zwang == null) vorher = std; if (h == null && zwang == null) return; zwang = h; std = h ?? (E.tageszeit === 'lauf' ? vorher : ZEITEN[E.tageszeit]); himmel(0, true); }; // Aufträge, die nachts spielen
   const soll = () => E.wetter === 'wechsel' ? wIst : E.wetter;
   function anwenden() {
-    if (E.tageszeit !== 'lauf') std = ZEITEN[E.tageszeit]; renderer.shadowMap.enabled = E.schatten > 0; sun.castShadow = E.schatten > 0;
+    if (E.tageszeit !== 'lauf') std = ZEITEN[E.tageszeit]; if (zwang != null) std = zwang; renderer.shadowMap.enabled = E.schatten > 0; sun.castShadow = E.schatten > 0;
     if (E.schatten && sun.shadow.mapSize.x !== E.schatten) { sun.shadow.mapSize.setScalar(E.schatten); sun.shadow.map?.dispose(); sun.shadow.map = null; }
     const r = E.schattenweite; Object.assign(sun.shadow.camera, { left: -r, right: r, top: r, bottom: -r, near: 1, far: 420 }); sun.shadow.camera.updateProjectionMatrix(); camera.fov = E.sichtfeld; if (!E.auto) auto = 1; groesse();
     const K = scene.userData; for (const g of K.gras || []) { g.count = Math.round(g.voll * E.gras); }
   }
   function groesse() { renderer.setPixelRatio(E.skala * auto); renderer.setSize(innerWidth, innerHeight); camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); P.groesse(); }
   function himmel(dt, sofort) {
-    if (E.tageszeit === 'lauf') std = (std + dt / 60) % 24; // eine Spielstunde pro Minute
+    if (E.tageszeit === 'lauf' && zwang == null) std = (std + dt / 60) % 24; // eine Spielstunde pro Minute
     if (E.wetter === 'wechsel') { wT -= dt; if (wT < 0) { wT = 100 + Math.random() * 140; const a = ['klar', 'klar', 'wolkig', 'regen', 'nebel'].filter(x => x !== wIst); wIst = a[Math.random() * a.length | 0]; } }
     const Z = WETTER[soll()] || WETTER.klar, k = sofort ? 1 : Math.min(1, dt * .25); for (const q in Z) W[q] += (Z[q] - W[q]) * k;
     const a = (std - 5.5) / 15 * Math.PI, hoch = std > 5 && std < 21 ? Math.sin(a) * 1.05 : -.35; dir.set(Math.cos(a), hoch, .62).normalize(); const el = dir.y, tag = weich(-.06, .22, el), nacht = 1 - weich(-.05, .1, el);
@@ -184,5 +185,5 @@ export function grafik({ scene, camera, renderer, E, klangRegen }) {
   function messen(fps) { if (!E.auto) return; const z = E.bildrate === 30 ? 26 : 40; if (fps < z) { langsam++; schnell = 0; } else if (fps > z + 14) { schnell++; langsam = 0; } else langsam = schnell = 0; if (langsam >= 2 && auto > .55) { auto = Math.max(.55, auto - .12); langsam = 0; groesse(); } else if (schnell >= 8 && auto < 1) { auto = Math.min(1, auto + .08); schnell = 0; groesse(); } }
   // Zimmerlicht: im Haus übernehmen die beiden Laternenlichter, Regen fällt nur draußen
   const zimmer = (p, drin, kraft = 1) => { P.U.uAO.innen = drin; if (drin) regen.visible = false; if (p) { lampen[0].position.set(...p); lampen[0].intensity = (5 + 9 * UMWELT.nacht.value) * kraft; lampen[1].position.set(p[0], p[1] - .3, p[2]); lampen[1].intensity = 1.5 * kraft; if (kraft > 1) lampen[1].position.z += 7; } };
-  return { ebene: P.ebene, effekte, zimmer, tick, anwenden, groesse, messen, himmel, feuerlicht, sun, get rendern() { return P.rendern; }, vorbereiten: () => P.vorbereiten(scene, camera), hitze: x => P.U.uHitze.value = x, get nacht() { return nachtIst; }, get wetter() { return W; }, get stunde() { return std; }, set stunde(v) { std = v; }, get himmelArt() { return soll(); }, get auto() { return auto; } };
+  return { erzwinge, ebene: P.ebene, effekte, zimmer, tick, anwenden, groesse, messen, himmel, feuerlicht, sun, get rendern() { return P.rendern; }, vorbereiten: () => P.vorbereiten(scene, camera), hitze: x => P.U.uHitze.value = x, get nacht() { return nachtIst; }, get wetter() { return W; }, get stunde() { return std; }, set stunde(v) { std = v; }, get himmelArt() { return soll(); }, get auto() { return auto; } };
 }

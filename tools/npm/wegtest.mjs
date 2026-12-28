@@ -1,0 +1,5 @@
+// node wegtest.mjs x z [R] -> Karte der begehbaren Stellen um einen Punkt (. frei, # blockiert, H Haus), 1 m je Zeichen
+import puppeteer from 'puppeteer-core'; const [x, z, R = 22] = process.argv.slice(2).map(Number);
+const b = await puppeteer.launch({ executablePath: 'C:/Program Files/Google/Chrome/Application/chrome.exe', headless: true, args: ['--use-angle=d3d11', '--enable-gpu', '--ignore-gpu-blocklist'] });
+try { const p = await b.newPage(); await p.goto('http://localhost:8431/?test=1&q=niedrig'); await p.waitForFunction('window.__game', { timeout: 45000 });
+  console.log(await p.evaluate((x, z, R) => { const W = __game.W, o = []; for (let j = -R; j <= R; j++) { let l = String(z + j).padStart(5) + ' '; for (let i = -R; i <= R; i++) { if (!i && !j) { l += 'X'; continue; } if (W.buildingAt(x + i, z + j)) { l += 'H'; continue; } const q = { x: x + i, z: z + j }; W.collide(q, .4, true); l += Math.hypot(q.x - x - i, q.z - z - j) > .02 ? '#' : '.'; } o.push(l); } return o.join('\n'); }, x, z, R)); } finally { await b.close(); }

@@ -1,6 +1,6 @@
 {
  "orte": {
-  "weide": {"name": "Kuhweide", "pos": [40, 60]}, "gockel": {"name": "Wiese hinterm Dorf", "pos": [-194, -34]}, "spielwiese": {"name": "Spielwiese", "pos": [249, 207]}, "heu": {"name": "Strohballen", "pos": [71, 181]},
+  "weide": {"name": "Kuhweide", "pos": [40, 60]}, "gockel": {"name": "Wiese hinterm Dorf", "pos": [-194, -34]}, "evkirche_str": {"name": "Ev. Kirche", "pos": [-174, 332]}, "matsch": {"name": "Ammerwiese", "pos": [225, 195]}, "holzplatz": {"name": "Holzplatz", "pos": [297, 243]}, "spielwiese": {"name": "Spielwiese", "pos": [249, 207]}, "heu": {"name": "Strohballen", "pos": [71, 181]},
   "rathaus": {
    "name": "Rathaus",
    "pos": [
@@ -222,7 +222,7 @@
      "orte": [
       "muehle",
       "leopold",
-      "evkirche",
+      "evkirche_str",
       "rathaus"
      ],
      "text": "Nimm ein Auto (F) und fahr die Eier ganz sanft ans Ziel"
@@ -328,7 +328,7 @@
      "fracht": "Eier",
      "orte": [
       "muehle",
-      "evkirche",
+      "evkirche_str",
       "rathaus"
      ],
      "text": "Steig in den 45er (F) und fahr die Eier sanft ans Ziel"
@@ -352,7 +352,7 @@
      "orte": [
       "kirche",
       "leopold",
-      "evkirche",
+      "evkirche_str",
       "dorfplatz"
      ],
      "text": "Fahr Oma gemütlich zu ihren Terminen"
@@ -1174,6 +1174,13 @@
   {"id": "oma_eilig", "rolle": "bewohner", "rang": 3, "titel": "Oma hat es eilig", "info": "Eine Taxifahrt mit sehr genauen Wünschen.", "start": "rathaus", "belohnung": 46, "xp": 90, "schritte": [{"typ": "gehe", "ort": "dorfplatz", "radius": 12, "auto": true, "text": "Nimm ein Auto (F) und hol Oma am Dorfplatz ab"}, {"typ": "eilig", "ort": "baecker", "wuensche": ["hupe", "tempo", "drift", "rueck", "tempo"], "text": "Erfüll Oma jeden Wunsch und bring sie zur Bäckerei"}], "ende": "„Morga wieder, gell?“"},
   {"id": "bremsen", "rolle": "opa", "rang": 1, "titel": "Bremsen defekt", "info": "Bergab durchs Dorf, und das Pedal geht ins Leere.", "start": "dorfplatz", "belohnung": 36, "xp": 70, "schritte": [{"typ": "gehe", "ort": "bahnhof", "radius": 16, "auto": true, "text": "Nimm ein Fahrzeug (F) und fahr zum Bahnhof"}, {"typ": "bremsen", "ort": "heu", "tempo": 15, "text": "Die Bremsen sind hin! Lenk, hup und lande im Stroh"}], "ende": "„Früher hen mir au koine Brems braucht.“"},
   {"id": "hahn", "rolle": "opa", "rang": 3, "titel": "Der Hahn", "info": "Ein Gockel hat das falsche Futter erwischt. Er ist jetzt größer als du.", "start": "dorfplatz", "belohnung": 60, "xp": 110, "schritte": [{"typ": "gehe", "ort": "gockel", "radius": 26, "text": "Geh zur Wiese hinterm Dorf"}, {"typ": "hahn", "ort": "gockel", "anzahl": 8, "steigt": {"anzahl": 2, "max": 16}, "text": "Mach den Hahn mit Wasserbomben nass, bis er schrumpft"}], "ende": "„Kikeriki“ klingt jetzt wieder ganz normal."},
-  {"id": "bombenstimmung", "rolle": "polizist", "rang": 3, "titel": "Bombenstimmung", "info": "Beschlagnahmtes Feuerwerk mit einem sehr nervösen Zünder.", "start": "rathaus", "belohnung": 62, "xp": 110, "schritte": [{"typ": "gehe", "ort": "dorfplatz", "radius": 14, "auto": "ranger", "text": "Nimm den Ranger (F) am Dorfplatz"}, {"typ": "tempo", "mit": "ranger", "min": 35, "orte": ["heu", "sparkasse", "volksbank", "bahnhof"], "text": "Bring das Feuerwerk weg und bleib über 35 km/h"}], "ende": "Das schönste Feuerwerk seit Jahren. Ganz aus Versehen."}
+  {"id": "bombenstimmung", "rolle": "polizist", "rang": 3, "titel": "Bombenstimmung", "info": "Beschlagnahmtes Feuerwerk mit einem sehr nervösen Zünder.", "start": "rathaus", "belohnung": 62, "xp": 110, "schritte": [{"typ": "gehe", "ort": "dorfplatz", "radius": 14, "auto": "ranger", "text": "Nimm den Ranger (F) am Dorfplatz"}, {"typ": "tempo", "mit": "ranger", "min": 35, "orte": ["heu", "sparkasse", "volksbank", "bahnhof"], "text": "Bring das Feuerwerk weg und bleib über 35 km/h"}], "ende": "Das schönste Feuerwerk seit Jahren. Ganz aus Versehen."},
+  {"id": "matsch", "rolle": "opa", "rang": 1, "titel": "Traktor im Matsch", "info": "Der Nachbar steckt in der Ammerwiese fest. Nur die Seilwinde hilft.", "start": "dorfplatz", "belohnung": 44, "xp": 85, "schritte": [{"typ": "gehe", "ort": "matsch", "radius": 24, "auto": "traktor", "text": "Nimm den Traktor an der Kuhweide (F) und fahr zur Ammerwiese"}, {"typ": "winde", "ort": "matsch", "matsch": 9, "text": "Halt neben dem Matsch, steig aus, häng das Seil mit E ein und zieh ihn mit der Winde heraus"}], "ende": "„Beim nächschda Mol fahr i außa rum.“"},
+  {"id": "holz", "rolle": "opa", "rang": 2, "titel": "Holz aus dem Schönbuch", "info": "Sechs Stämme, ein Anhänger und viele Kurven.", "start": "dorfplatz", "belohnung": 54, "xp": 100, "schritte": [{"typ": "gehe", "ort": "holzplatz", "radius": 18, "auto": "traktor", "text": "Nimm den Traktor an der Kuhweide (F) und fahr zum Holzplatz"}, {"typ": "staemme", "ort": "holzplatz", "ziel": "muehle", "anzahl": 6, "text": "Lade die Stämme, zurr sie fest und bring sie zur Mühle"}], "ende": "Das reicht für den ganzen Winter."},
+  {"id": "abschlepp", "rolle": "polizist", "rang": 2, "titel": "Abschleppkönig", "info": "Falschparker blockieren die Schwedenstraße. Der Abschleppwagen ist ein Traktor.", "start": "rathaus", "belohnung": 50, "xp": 95, "schritte": [{"typ": "gehe", "ort": "volksbank", "radius": 22, "auto": "traktor", "text": "Nimm den Traktor an der Kuhweide (F) und fahr zur Volksbank"}, {"typ": "winde", "ort": "volksbank", "ziel": "volksbank", "anzahl": 2, "steigt": {"anzahl": 1, "max": 4}, "text": "Häng die Falschparker ans Seil und schlepp sie auf den Parkplatz der Volksbank"}], "ende": "Freie Fahrt! Die Strafzettel sind schon unterwegs."},
+  {"id": "kapern", "rolle": "polizist", "rang": 2, "titel": "Traktor außer Kontrolle", "info": "Ein Traktor rast ohne Fahrer durchs Dorf. Jemand muss aufspringen.", "start": "rathaus", "belohnung": 52, "xp": 100, "schritte": [{"typ": "gehe", "ort": "dorfplatz", "radius": 14, "auto": true, "text": "Nimm ein Fahrzeug (F) und fahr zum Dorfplatz"}, {"typ": "kapern", "tempo": 7.5, "text": "Fahr neben den Traktor, spring hinüber und zieh dreimal den Bremshebel"}], "ende": "Stuntleute würden dafür Geld verlangen."},
+  {"id": "rathausnacht", "rolle": "verbrecher", "rang": 2, "titel": "Rathaus bei Nacht", "info": "Drei Akten, drei Wachen und ein sehr unauffälliger Karton.", "start": "bahnhof", "belohnung": 58, "xp": 105, "schritte": [{"typ": "gehe", "ort": "kirche", "radius": 8, "text": "Geh zur Kirche und warte auf die Nacht"}, {"typ": "schleichen", "ort": "rathaus", "ziel": "kirche", "anzahl": 3, "wachen": 3, "steigt": {"anzahl": 1, "max": 5}, "text": "Hol die Akten rund ums Rathaus, meide die Lichtkegel und verschwinde zur Kirche"}], "ende": "Niemand hat dich gesehen. Nur der Karton fehlt."},
+  {"id": "buergermeister", "rolle": "polizist", "rang": 1, "titel": "Der falsche Bürgermeister", "info": "Sechs Bürgermeister stehen auf dem Platz. Einer lügt besonders.", "start": "rathaus", "belohnung": 42, "xp": 85, "schritte": [{"typ": "verdacht", "ort": "dorfplatz", "text": "Befrag die Zeugen und sprich dann den Falschen an"}, {"typ": "fangen", "tempo": 6.3, "text": "Er haut ab! Schnapp ihn dir"}], "ende": "Altingen hat wieder genau einen Bürgermeister."},
+  {"id": "dorffest", "rolle": "polizist", "rang": 3, "titel": "Undercover beim Dorffest", "info": "Als Kellner getarnt hörst du, was der Verdächtige plant.", "start": "rathaus", "belohnung": 60, "xp": 110, "schritte": [{"typ": "gehe", "ort": "dorfplatz", "radius": 12, "text": "Schnapp dir ein Tablett auf dem Dorfplatz"}, {"typ": "belauschen", "ort": "dorfplatz", "dauer": 32, "text": "Bleib in Hörweite und servier zwischendurch Getränke"}, {"typ": "fangen", "tempo": 6.4, "text": "Er rennt los! Hinterher"}], "ende": "Fall gelöst, und das Trinkgeld darfst du behalten."}
  ]
 }
