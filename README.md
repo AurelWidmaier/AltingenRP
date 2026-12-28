@@ -22,7 +22,7 @@ Läuft in einem eigenen Fenster, ohne Browser. Einmal bauen (Node.js ab Version 
 cd programm; npm install; npm run bauen
 ```
 
-Danach `programm/fertig/Altingen-win32-x64/Altingen.exe` starten. F11 schaltet Vollbild. Zum Weitergeben den ganzen Ordner `Altingen-win32-x64` kopieren, auf dem anderen Rechner braucht es dann kein Node.js. Spielstände aus dem Browser werden nicht übernommen.
+Danach `programm/fertig/Altingen-win32-x64/Altingen.exe` starten. F11 schaltet Vollbild. Zum Weitergeben entsteht daneben `Altingen-Windows.zip`: entpacken, `Altingen.exe` starten, Node.js braucht es dort nicht. Beim Start sieht das Programm auf GitHub (Zweig `main`) nach einer neuen Version und lädt nur geänderte Spieldateien. Ohne Internet startet der vorhandene Stand. Änderungen am Programm selbst (Ordner `programm`) brauchen eine neue ZIP. Spielstände aus dem Browser werden nicht übernommen.
 
 ## Grafik
 
