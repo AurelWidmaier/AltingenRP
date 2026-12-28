@@ -247,7 +247,7 @@ function tick(dt) {
   mk.children[0].rotation.y += dt; missionTick(dt); HS.tick(dt, S); GR.zimmer(HS.licht(S), S.cam ? HS.innen(S.cam[0], S.cam[2]) : haus); GR.effekte(dt, S.y, spiegelEbene(camera.position, dt)); STREU.tick(camera.position); mapT += dt; if (mapT > .06) { mapT = 0; drawMap(); if (!kc.hidden) karteMalen(); }
 }
 rolleSetzen(rolle); GR.anwenden(); if (Q.has('pos')) { const [x, z, a, b] = Q.get('pos').split(',').map(Number); setzen(x, z); S.yaw = a; S.pitch = b; await SK.sofort(x, z, 300); S.y = W.groundH(x, z); } MN.zeige('spielen');
-msg('Grafik wird vorbereitet …'); tick(.001); pbrAlle(scene); await GR.vorbereiten();
+msg('Grafik wird vorbereitet …'); tick(.001); pbrAlle(scene); STREU.vorab(); await GR.vorbereiten();
 $('loading').textContent = ''; $('play').disabled = false; $('play').textContent = 'Spielen'; const info = { calls: 0, triangles: 0 };
 renderer.setAnimationLoop(now => {
   if (E.bildrate && now - last < 1000 / E.bildrate - 2) return; const roh = (now - last) / 1000, dt = Math.min(.05, roh); last = now; if (!window.__manual) { tick(dt); Object.assign(info, GR.rendern(scene, camera)); } fr++; ft += roh; if (ft > 1) { const v = fr / ft; $('fps').textContent = E.fps ? Math.round(v) + ' FPS' : ''; window.__fps = v; if (document.hasFocus() && !window.__manual && ft < 2) GR.messen(v); fr = 0; ft = 0; }
