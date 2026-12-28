@@ -1,0 +1,12 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "altingen-mehrspieler",
+  "main": "worker.mjs",
+  "compatibility_date": "2026-12-01",
+  "workers_dev": true,
+  "preview_urls": false,
+  "durable_objects": { "bindings": [{ "name": "RAUM", "class_name": "Raum" }] },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Raum"] }],
+  // Höchstens 30 Verbindungsversuche je Minute und Anschluss
+  "ratelimits": [{ "name": "BREMSE", "namespace_id": "4711", "simple": { "limit": 30, "period": 60 } }]
+}
