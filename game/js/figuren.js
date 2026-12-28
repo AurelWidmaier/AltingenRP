@@ -1,4 +1,5 @@
 // Figuren mit Outfits und fahrbare Fahrzeuge
+import { loeschfahrzeug } from './feuerwehr.js';
 import * as THREE from 'three';
 import { WAGEN, wagenBauen } from './wagen.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
@@ -75,7 +76,7 @@ export const AUTOS = {
   fahrrad: { name: 'Fahrrad', vmax: 10.5, acc: 2.7, L: .84, R: .34, wank: -.42, griff: 7, offen: true, sitz: [0, .3, -.24], lenker: [.99, .3], neige: .16, sicht: 4.1, ego: [0, 1.62, .12], fest: true },
   motorrad: { name: 'Motorrad', vmax: 50, acc: 9.5, L: 1.06, R: .4, wank: -.62, griff: 10.5, offen: true, sitz: [0, .19, -.2], lenker: [1.0, .4], raste: [.36, -.12], neige: .26, sicht: 4.9, ego: [0, 1.46, .2] },
   polizei: { ...WAGEN.kombi, name: 'Streifenwagen', vmax: 62, acc: 8.4, griff: 9.6 },
-  feuerwehr: { name: 'Löschfahrzeug', vmax: 27, acc: 4.2, wank: .035, griff: 7.5, L: 2.7, R: 1.15, sicht: 10, ego: [.55, 2.42, 2.75] },
+  feuerwehr: { name: 'Löschfahrzeug', vmax: 27, acc: 4.2, wank: .035, griff: 7.5, L: 2.7, R: 1.15, sicht: 10, ego: [.55, 2.36, 2.4] },
 };
 function text(t, w, h, bg, fg) { const c = document.createElement('canvas'); c.width = 512; c.height = 512 * h / w | 0; const g = c.getContext('2d'); g.fillStyle = bg; g.fillRect(0, 0, c.width, c.height); g.fillStyle = fg; g.font = `bold ${c.height * .74 | 0}px Arial`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(t, 256, c.height / 2, 490); const x = new THREE.CanvasTexture(c); x.colorSpace = THREE.SRGBColorSpace; return new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshStandardMaterial({ map: x, roughness: .5 })); }
 // Zweiräder: Rahmen aus Rohren, Speichenräder, lenkbare Gabel, drehende Kurbel
@@ -122,20 +123,7 @@ export function auto(typ, farbe = '#33373b') {
     for (const s of [-1, 1]) { mk(B(.012, .2, 2.32), b, s * .905, .74, .02, G); mk(B(.013, .045, 2.32), gelb, s * .906, .615, .02, G); const t = text('POLIZEI', 1.05, .17, '#1450b4', '#ffffff'); t.position.set(s * .914, .745, .1); t.rotation.y = s * Math.PI / 2; G.add(t); }
     mk(B(1.18, .05, .26), mat('#17191b'), 0, 1.51, -.05, G); mk(B(.36, .1, .22), mat('#dfe3e6'), 0, 1.57, -.05, G); blau(-.4, 1.57, -.05, .42); blau(.4, 1.57, -.05, .42); const h = text('POLIZEI', .62, .1, '#c4c9cd', '#1450b4'); h.position.set(0, .8, -2.36); h.rotation.y = Math.PI; G.add(h);
   } else {
-    // Löschgruppenfahrzeug: Fahrerhaus, Aufbau mit Rollläden, Pumpe hinten, Leiter auf dem Dach
-    const rot = lack('#b81217'), weiss = mat('#f1f1ec', { roughness: .35 }), schwarz = mat('#15181a'), alu = mat('#b4b9bd', { metalness: .75, roughness: .38 });
-    mk(B(2.3, .3, 6.9), schwarz, 0, .72, 0, G); prof([[1.35, .75], [3.35, .75], [3.5, 1.1], [3.46, 1.75], [3.22, 2.85], [3.0, 2.98], [1.35, 2.98]], 2.42, rot); mk(B(2.44, 2.18, 4.72), rot, 0, 1.95, -1.08, G);
-    const fs = mk(B(2.1, 1.0, .05), glas, 0, 2.3, 3.38, G); fs.rotation.x = -.21; for (const s of [-1, 1]) { mk(B(.03, .78, .78), glas, s * 1.215, 2.3, 2.72, G); mk(B(.03, .78, .7), glas, s * 1.215, 2.3, 1.82, G); mk(B(.035, 1.9, .03), schwarz, s * 1.215, 1.85, 2.26, G); mk(B(.05, .05, .2), alu, s * 1.23, 1.7, 2.45, G); mk(B(.1, .5, .22), schwarz, s * 1.42, 2.35, 3.25, G); mk(B(.3, .04, .04), schwarz, s * 1.3, 2.55, 3.2, G); mk(B(.12, .06, .7), alu, s * 1.16, .5, 2.72, G); }
-    mk(B(2.2, .5, .1), schwarz, 0, 1.42, 3.5, G); for (let i = 0; i < 4; i++) mk(B(2.0, .03, .03), alu, 0, 1.26 + i * .11, 3.56, G); mk(B(2.46, .36, .3), weiss, 0, .82, 3.48, G); const v112 = text('FEUERWEHR', 1.7, .26, '#b81217', '#ffffff'); v112.position.set(0, 1.86, 3.5); v112.rotation.x = -.1; G.add(v112);
-    for (const s of [-1, 1]) {
-      for (const z of [-2.0, 2.35]) { rad(s * 1.02, z, .52); mk(new THREE.TorusGeometry(.6, .07, 8, 20, Math.PI).rotateY(Math.PI / 2), schwarz, s * 1.2, .53, z, G); }
-      licht(s * .92, 1.08, 3.56, '#fff6d8', .3, .22); licht(s * .92, .82, 3.65, '#ffb03a', .2, .1); licht(s * 1.02, 1.0, -3.46, '#d01818', .2, .4); licht(s * 1.02, 1.42, -3.46, '#ff9a2a', .2, .16); blau(s * .82, 3.1, 2.75, .5); blau(s * .95, 3.12, -3.2, .3);
-      for (const z of [-2.75, -1.35, .05, .95]) { const w = z > .5 ? .42 : 1.2; if (z > .5) continue; mk(B(.03, 1.45, w), alu, s * 1.225, 2.15, z, G); for (let i = 0; i < 9; i++) mk(B(.012, .02, w), schwarz, s * 1.243, 1.52 + i * .16, z, G); mk(B(.03, .05, w * .5), schwarz, s * 1.25, 1.46, z, G); }
-      mk(B(.02, .16, 6.4), mat('#f3f43a', { emissive: '#f3f43a', emissiveIntensity: .12 }), s * 1.232, 1.28, 0, G); mk(B(.02, .07, 6.4), weiss, s * 1.232, 1.13, 0, G); const t = text('FEUERWEHR 112', 2.3, .3, '#b81217', '#ffffff'); t.position.set(s * 1.24, .98, -.05); t.rotation.y = s * Math.PI / 2; G.add(t); mk(B(.05, .05, 4.4), alu, s * .28, 3.2, -1.1, G);
-    }
-    for (let i = 0; i < 13; i++) mk(B(.56, .035, .045), alu, 0, 3.2, -3.2 + i * .35, G); mk(B(.5, .22, 2.2), alu, .85, 3.16, -1.4, G); mk(C(.09, .09, 2.6).rotateX(Math.PI / 2), schwarz, -.9, 3.15, -1.4, G);
-    // Heck: Pumpe mit Abgängen und aufgerolltem Schlauch
-    mk(B(1.5, 1.35, .04), schwarz, 0, 1.75, -3.46, G); mk(B(1.3, .5, .05), alu, 0, 1.35, -3.48, G); for (const x of [-.45, -.15, .15, .45]) mk(C(.07, .07, .14).rotateX(Math.PI / 2), mat('#c9a13a', { metalness: .8, roughness: .3 }), x, 1.3, -3.55, G); for (const x of [-.38, 0, .38]) { mk(new THREE.TorusGeometry(.13, .055, 8, 20), mat('#d8d2bf'), x, 2.1, -3.5, G); } for (let i = 0; i < 6; i++) { const q = mk(B(.42, .1, .03), i % 2 ? mat('#f3f43a') : mat('#c4201d'), -1.0 + i * .4, .78, -3.47, G); q.rotation.z = .5; }
+    loeschfahrzeug(G, wheels);
   }
   buendeln(G, new Set([...wheels.map(w => w[0]), ...G.blau, ...(G.beweglich || []), ...(G.wagen ? [G.children.find(c => c.isLOD)] : [])]));
   G.typ = typ; G.farbe = farbe; G.v = 0; G.steer = 0; G.t = 0; G.horn = false;

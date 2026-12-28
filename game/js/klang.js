@@ -20,6 +20,8 @@ export function klang(S) {
     buf.klirr = mach(.3, t => Math.sin(6.283 * 150 * t) * Math.exp(-t * 9) * .5 * (Math.sin(6.283 * 23 * t) > 0 ? 1 : .3));
     buf.gut = mach(1.3, t => { let s = 0; [523.3, 659.3, 784, 1046.5].forEach((f, i) => { const u = t - i * .1; if (u > 0) s += (Math.sin(6.283 * f * u) + .3 * Math.sin(6.283 * f * 2 * u)) * Math.exp(-u * 4.2) * Math.min(1, u * 200); }); return s * .16; });
     buf.bremse = mach(.6, (t, z) => (Math.sin(6.283 * (880 + 40 * Math.sin(t * 90)) * t) * .25 + rausch(z, 'a', .6) * .5) * Math.exp(-t * 3.5) * Math.min(1, t * 30));
+    buf.flattern = mach(1.4, (t, z) => (Math.random() * 2 - 1 - rausch(z, 'a', .4)) * .5 * Math.max(0, Math.sin(t * 95 + Math.sin(t * 31) * 2)) ** 3 * Math.exp(-t * 2.2) * Math.min(1, t * 30));
+    buf.feder = mach(.5, t => Math.sin(6.283 * (95 + 70 * Math.exp(-t * 9)) * t) * Math.exp(-t * 7) * .6 + Math.sin(6.283 * 640 * t) * Math.exp(-t * 22) * .08);
     buf.rumms = mach(.35, (t, z) => Math.sin(6.283 * 62 * t) * Math.exp(-t * 14) + rausch(z, 'a', .3) * Math.exp(-t * 26));
     buf.zisch = mach(.7, (t, z) => (Math.random() * 2 - 1 - rausch(z, 'a', .35)) * .32 * Math.min(1, t * 60) * Math.exp(-t * 5.5));
     buf.alarm = mach(2.6, t => { let s = 0; for (let k = 0; k < 4; k++) { const u = t - k * .6; if (u > 0 && u < .55) { const f = k % 2 ? 784 : 988; s += (Math.sin(6.283 * f * u) + .4 * Math.sin(6.283 * f * 3 * u) * Math.exp(-u * 6)) * Math.exp(-u * 3.2) * Math.min(1, u * 300); } } return s * .3; });

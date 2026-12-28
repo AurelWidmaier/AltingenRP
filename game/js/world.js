@@ -4,6 +4,7 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { wahrzeichen, EIGENBAU } from './wahrzeichen.js';
 import { zaeune } from './zaun.js';
 import { raumGlas } from './raum.js';
+import { laubTextur, baumTeile, DECKUNG } from './baum.js';
 import { spiegelt, pbrVon } from './effekte.js';
 
 const V = (x, y, z) => new THREE.Vector3(x, y, z);
@@ -73,10 +74,7 @@ function textures() {
   T.stone = canvasTex(512, stone(1)); T.stoneB = canvasTex(512, stone(0), { srgb: false });
   T.quader = canvasTex(512, (g, s) => { const r = rng(31), h = s / 8; g.fillStyle = '#b3a78f'; g.fillRect(0, 0, s, s); for (let y = 0; y < 8; y++) { let x = -r() * 80; while (x < s) { const w = 75 + r() * 60, v = 214 + r() * 41 | 0; g.fillStyle = `rgb(${v},${v - 4},${v - 12})`; g.fillRect(x + 1, y * h + 1, w - 2, h - 2); for (let k = 0; k < 14; k++) { g.fillStyle = `rgba(90,70,40,${r() * .1})`; g.fillRect(x + r() * w, y * h + r() * h, 3 + r() * 12, 2); } x += w; } } });
   T.boards = canvasTex(256, (g, s) => { const r = rng(44); for (let i = 0; i < 12; i++) { const v = 165 + r() * 80 | 0; g.fillStyle = `rgb(${v},${v},${v})`; g.fillRect(i * s / 12, 0, s / 12, s); g.fillStyle = '#333'; g.fillRect(i * s / 12, 0, 2, s); g.fillStyle = 'rgba(40,40,40,.12)'; for (let k = 0; k < 7; k++) g.fillRect(i * s / 12 + r() * s / 12, r() * s, 1, 60 + r() * 90); } });
-  T.leaf = canvasTex(256, (g, s) => {
-    g.clearRect(0, 0, s, s); const r = rng(55);
-    for (let i = 0; i < 190; i++) { const a = r() * 6.28, d = Math.sqrt(r()) * s * .42, v = 120 + r() * 120; g.save(); g.translate(s / 2 + Math.cos(a) * d, s / 2 + Math.sin(a) * d); g.rotate(r() * 6.28); g.fillStyle = `rgb(${v * .85 | 0},${v | 0},${v * .6 | 0})`; g.beginPath(); g.ellipse(0, 0, 13, 6, 0, 0, 7); g.fill(); g.restore(); }
-  }, { repeat: false });
+  T.leaf = laubTextur(rng);
   T.blade = canvasTex(128, (g, s) => {
     g.clearRect(0, 0, s, s); const r = rng(66);
     for (let i = 0; i < 26; i++) { const x = 8 + r() * (s - 16), h = s * (.4 + r() * .55), l = (r() - .5) * 34, v = 130 + r() * 110; g.fillStyle = `rgb(${v * .8 | 0},${v | 0},${v * .5 | 0})`; g.beginPath(); g.moveTo(x - 3, s); g.quadraticCurveTo(x, s - h * .6, x + l, s - h); g.quadraticCurveTo(x + 3, s - h * .5, x + 3, s); g.fill(); }
@@ -156,6 +154,7 @@ export async function buildWorld(scene, quality, progress, ST) {
         .replace('#include <map_fragment>', `#include <map_fragment>
         vec2 wp=vMapUv*uGr;
         float dn=texture2D(detail,wp*.55).g*.6+texture2D(detail,wp*.13).g*.4;
+        { float hl=dot(diffuseColor.rgb,vec3(.3,.6,.1)); diffuseColor.rgb=mix(diffuseColor.rgb,diffuseColor.rgb*vec3(1.18,1.1,.82)+vec3(.012,.016,.004),1.-smoothstep(.02,.11,hl)); diffuseColor.rgb*=1.+1.1*(1.-smoothstep(.0,.1,hl)); } // Schatten im Luftbild aufhellen, das Spiel wirft eigene
         diffuseColor.rgb=pow(diffuseColor.rgb,vec3(1.12))*(.42+dn*.95);
         // Nahbereich: Halme auf Grün, Körnung auf Schotter und Pflaster
         float nah=1.-smoothstep(12.,70.,vViewPosition.z), gr=smoothstep(.0,.05,diffuseColor.g-max(diffuseColor.r,diffuseColor.b)*.98);
@@ -327,7 +326,7 @@ export async function buildWorld(scene, quality, progress, ST) {
       }
     });
     // Schornstein
-    if (!shed && !barn && !s.church && !s.rathaus && !s.leer && b.r.length > 1) { const top = b.r.flatMap(q => q[0]).reduce((a, c) => c[1] > a[1] ? c : a); const x = top[0] * .72 + b.c[0] * .28, z = top[2] * .72 + b.c[1] * .28; const m = new THREE.Matrix4().makeScale(.55, 1.7, .55); m.setPosition(x, b.y1 + .1, z); inst.beam.push([m, 0x8a5a48]); }
+    if (!shed && !barn && !s.church && !s.rathaus && !s.leer && b.r.length > 1) { const top = b.r.flatMap(q => q[0]).reduce((a, c) => c[1] > a[1] ? c : a); const x = top[0] * .72 + b.c[0] * .28, z = top[2] * .72 + b.c[1] * .28; const m = new THREE.Matrix4().makeScale(.55, 1.7, .55); m.setPosition(x, b.y1 + .1, z); inst.beam.push([m, 0x8a5a48]); (world.kamine ||= []).push([x, b.y1 + .95, z]); }
   }; world.buildings.forEach(hausBauen);
   const MAT = {
     plaster: std({ map: T.plaster, bumpMap: T.plasterB, bumpScale: .7, side: 2 }), stone: std({ map: T.stone, bumpMap: T.stoneB, bumpScale: 2.2 }), quader: std({ map: T.quader, bumpMap: T.quader, bumpScale: .8 }), boards: std({ map: T.boards, bumpMap: T.boards, bumpScale: 1.5 }), roof: std({ map: T.roof, bumpMap: T.roofB, bumpScale: 2.4, roughness: .85 }),
@@ -400,13 +399,12 @@ export async function buildWorld(scene, quality, progress, ST) {
   // ---------- Bäume und Gras ----------
   let baeume, buesche, zaunBau;
   {
-    const r = rng(77), leaves = []; const pn = [], base = new THREE.PlaneGeometry(1.15, 1.15);
-    for (let i = 0; i < 54; i++) { const y = 1 - 2 * (i + .5) / 54, a = i * 2.4, q = Math.sqrt(1 - y * y), d = .62 + r() * .33, g = base.clone(); g.rotateX(r() * 6); g.rotateY(r() * 6); g.rotateZ(r() * 6); const c = V(Math.cos(a) * q * d, y * d * .95, Math.sin(a) * q * d); g.translate(c.x, c.y, c.z); const p = g.attributes.position, n = g.attributes.normal; for (let k = 0; k < p.count; k++) { const v = V(p.getX(k), p.getY(k) + .25, p.getZ(k)).normalize(); n.setXYZ(k, v.x, v.y, v.z); } leaves.push(g); }
-    const crown = fest(mergeGeometries(leaves)), trunk = fest(new THREE.CylinderGeometry(.07, .12, 1, 7).translate(0, .5, 0)), grob = fest(mergeGeometries(leaves.filter((_, i) => i % 5 === 0).map(g => { g = g.clone(); g.computeBoundingBox(); const c = g.boundingBox.getCenter(V()); g.translate(-c.x, -c.y, -c.z); g.scale(1.9, 1.9, 1.9); g.translate(c.x * .75, c.y * .75, c.z * .75); return g; }))), klein = fest(mergeGeometries(leaves.filter((_, i) => i % 3 === 0).map(g => g.clone().scale(1, .9, 1))));
-    const lm = new THREE.MeshStandardMaterial({ map: T.leaf, alphaTest: .45, side: 2, roughness: .9 }); lm.onBeforeCompile = s => { wiegen(s, '.045'); s.fragmentShader = s.fragmentShader.replace('#include <normal_fragment_begin>', '#include <normal_fragment_begin>\n normal=normalize(vNormal);'); };
-    const km = new THREE.MeshStandardMaterial({ color: 0x6a5644, roughness: 1 });
-    baeume = (liste, ziel) => { const L = [], K = []; for (const [x, z, R, F, H0] of liste) { const y = terrainH(x, z), q = r(), H = H0 || R * (2.6 + r() * .7) + .6, kh = Math.min(H * .46, R * 1.45), my = H - kh; L.push([new THREE.Matrix4().compose(V(x, y + my, z), new THREE.Quaternion().setFromAxisAngle(UP, r() * 6), V(R, kh, R)), new THREE.Color().setHSL(F || .23 + q * .07, F ? .9 : .34 + r() * .18, F ? .34 : .25 + r() * .13).getHex()]); K.push([new THREE.Matrix4().compose(V(x, y - .2, z), new THREE.Quaternion(), V(R * .8, my, R * .8)), 0xffffff]); if (R > 1.6) addSeg([x - .12, z], [x + .12, z]); } kachel(crown, lm, L, 95, ziel, 60, 0, true); kachel(grob, lm, L, 1500, ziel, 60, 95); kachel(trunk, km, K, 330, ziel, 60, 0, true); };
-    buesche = (liste, ziel) => { const L = liste.filter(b => !buildingAt(b[0], b[1])).map(([x, z, h]) => { const q = r(); return [new THREE.Matrix4().compose(V(x, terrainH(x, z) + h * .42, z), new THREE.Quaternion().setFromAxisAngle(UP, q * 6), V(h * .5 + .2, h * .52, h * .5 + .2)), q > .93 ? [0xb0506a, 0xc9a23a, 0xd8d2c8][q * 900 % 3 | 0] : new THREE.Color().setHSL(.22 + q * .08, .36, .24 + r() * .14).getHex()]; }); kachel(klein, lm, L, 210, ziel, 60); };
+    const r = rng(77), BT = baumTeile({ rng, wiegen, blatt: T.leaf, fest });
+    const lm = new THREE.MeshStandardMaterial({ map: T.leaf, alphaTest: .42, alphaToCoverage: true, side: 2, roughness: .9 }); lm.onBeforeCompile = s => { wiegen(s, '.045'); s.fragmentShader = s.fragmentShader.replace('#include <map_fragment>', DECKUNG).replace('#include <normal_fragment_begin>', '#include <normal_fragment_begin>\n normal=normalize(vNormal);'); };
+    baeume = (liste, ziel) => { const L = [[], []], K = [], F_ = new THREE.Color(); for (const [x, z, R0, F, H0] of liste) { const y = terrainH(x, z), q = r(), H = H0 || R0 * (2.6 + r() * .7) + .6, schlank = Math.min(1, Math.max(0, H / R0 / 2 - 1.6)), R = R0 * (1 + schlank * .12), kh = Math.min(H * .43, R * (1.35 + schlank * 1.1)), my = H - kh, art = q * 7 % 1 < .55 ? 0 : 1, m = r();
+      F ? F_.setHSL(F, .9, .34) : m > .975 ? F_.setHSL(.01, .3, .22) : m > .93 ? F_.setHSL(.16, .42, .36) : F_.setHSL(.215 + q * .075, .27 + r() * .16, .27 + r() * .13); L[art].push([new THREE.Matrix4().compose(V(x, y + my, z), new THREE.Quaternion().setFromAxisAngle(UP, r() * 6), V(R * (.94 + r() * .16), kh, R * (.94 + r() * .16))), F_.getHex()]); K.push([new THREE.Matrix4().compose(V(x, y - .15, z), new THREE.Quaternion().setFromAxisAngle(UP, r() * 6), V(R * .72, my + .15, R * .72)), m > .93 && m < .975 ? 0xf2efe6 : F_.setHSL(.08, .12 + r() * .14, .5 + r() * .22).getHex()]); if (R0 > 1.6) addSeg([x - .12, z], [x + .12, z]); }
+      BT.kronen.forEach((g, i) => kachel(g, BT.lm, L[i], 95, ziel, 60, 0, true)); kachel(BT.grob, BT.lm, L.flat(), 1500, ziel, 60, 95); kachel(BT.stamm, BT.km, K, 330, ziel, 60, 0, true); };
+    buesche = (liste, ziel) => { const L = liste.filter(b => !buildingAt(b[0], b[1])).map(([x, z, h]) => { const q = r(); return [new THREE.Matrix4().compose(V(x, terrainH(x, z) + h * .42, z), new THREE.Quaternion().setFromAxisAngle(UP, q * 6), V(h * .5 + .2, h * .52, h * .5 + .2)), q > .93 ? [0xb0506a, 0xc9a23a, 0xd8d2c8][q * 900 % 3 | 0] : new THREE.Color().setHSL(.22 + q * .08, .36, .24 + r() * .14).getHex()]; }); kachel(BT.klein, BT.lm, L, 210, ziel, 60); };
     zaunBau = zaeune({ T, terrainH, addSeg, kachel, fest, blatt: lm, canvasTex, rng, buildingAt }); const eigen = [[140, -235, 42], [-120, 185, 30], [598, -65, 50], [817, 12, 30]]; zaunBau(natur.zaun.filter(q => !aufWeg(q) && !eigen.some(e => Math.hypot(q[1] - e[0], q[2] - e[1]) < e[2]) && !(world.kahl || []).some(P => inPoly((q[1] + q[3]) / 2, (q[2] + q[4]) / 2, P))), scene);
     baeume(world.trees, scene); buesche(natur.busch.filter(q => !eigen.some(e => Math.hypot(q[0] - e[0], q[1] - e[1]) < e[2]) && !(world.kahl || []).some(P => inPoly(q[0], q[1], P))), scene);
     {

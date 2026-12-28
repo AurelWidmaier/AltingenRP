@@ -102,5 +102,6 @@ export function streuung({ scene, W, E, UMWELT, wiegen }) {
     if (x !== cx || z !== cz || tick.weit !== weit) { cx = x; cz = z; tick.weit = weit; for (const [k, q] of zellen) if (Math.abs(q[0] - x) > weit || Math.abs(q[1] - z) > weit) { zellen.delete(k); frei.push(q[2]); leeren(q[2]); } warten.length = 0; for (let i = -weit; i <= weit; i++) for (let j = -weit; j <= weit; j++) if (!zellen.has((x + i) + ':' + (z + j))) warten.push([x + i, z + j, i * i + j * j]); warten.sort((a, b) => b[2] - a[2]); }
     for (let i = 0; i < 2 && warten.length && frei.length; i++) { const q = warten.pop(), p = frei.pop(); if (p >= hoechst) { hoechst = p + 1; ART.forEach((a, i) => M[i].count = hoechst * a[2]); } fuelle(q[0], q[1], p); zellen.set(q[0] + ':' + q[1], [q[0], q[1], p]); } }
   const leeren = p => ART.forEach(([, , n], a) => { const m = M[a], b = m.instanceMatrix; b.array.fill(0, p * n * 16, (p + 1) * n * 16); b.addUpdateRange(p * n * 16, n * 16); b.needsUpdate = true; });
-  return { tick, fest, vorab: () => { if (E.streu > 0 && !belegt) raster(); }, M, zellen, warten };
+  const gruen = (x, z) => { if (!bild) return null; const f = farbe(x, z); if (!belegt) raster(); return !!f && f[1] - Math.max(f[0], f[2]) * .98 > 1 && f[1] < 175 && !fest(x, z); };
+  return { tick, fest, gruen, vorab: () => { if (E.streu > 0 && !belegt) raster(); }, M, zellen, warten };
 }
