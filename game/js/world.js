@@ -4,12 +4,13 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { wahrzeichen, EIGENBAU } from './wahrzeichen.js';
 import { zaeune } from './zaun.js';
 import { raumGlas } from './raum.js';
+import { spiegelt, pbrVon } from './effekte.js';
 
 const V = (x, y, z) => new THREE.Vector3(x, y, z);
 const UP = V(0, 1, 0);
 // Gemeinsame Werte für alle Materialien: Nacht 0..1 (Fensterlicht), Wind (Laub, Gras), Nässe 0..1 (Straße)
 export const UMWELT = { nacht: { value: 0 }, wind: { value: 0 }, zeit: { value: 0 }, nass: { value: 0 } };
-const wiegen = (s, staerke) => { s.uniforms.uZeit = UMWELT.zeit; s.uniforms.uWind = UMWELT.wind; s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nuniform float uZeit,uWind;').replace('#include <begin_vertex>', `#include <begin_vertex>
+export const wiegen = (s, staerke) => { s.uniforms.uZeit = UMWELT.zeit; s.uniforms.uWind = UMWELT.wind; s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nuniform float uZeit,uWind;').replace('#include <begin_vertex>', `#include <begin_vertex>
   #ifdef USE_INSTANCING
   { vec3 wp=(instanceMatrix*vec4(position,1.)).xyz; float h=${staerke}; transformed.x+=sin(uZeit*1.7+wp.x*.35+wp.z*.2)*h*uWind+sin(uZeit*4.3+wp.x*1.9+wp.y*2.)*h*.35*uWind; transformed.z+=cos(uZeit*1.3+wp.z*.4)*h*.7*uWind; }
   #endif`); };
@@ -148,8 +149,10 @@ export async function buildWorld(scene, quality, progress, ST) {
   // Bahndamm: Gelände unter das Schotterbett drücken
   for (const r of ST.rails) for (let i = 1; i < r.p.length; i++) { const a = r.p[i - 1], b = r.p[i]; if (!drinMain(a[0], a[2]) && !drinMain(b[0], b[2])) continue; const n = Math.ceil(Math.hypot(b[0] - a[0], b[2] - a[2])); for (let k = 0; k <= n; k++) { const x = a[0] + (b[0] - a[0]) * k / n, y = a[1] + (b[1] - a[1]) * k / n, z = a[2] + (b[2] - a[2]) * k / n, I = Math.round((x - M.x0) / M.step), J = Math.round((M.z0 - z) / M.step); for (let q = -2; q <= 2; q++) for (let w = -2; w <= 2; w++) { const m = I + q, o = J + w; if (m < 0 || o < 0 || m >= M.nx || o >= M.ny) continue; const d = Math.hypot(M.x0 + m * M.step - x, M.z0 - o * M.step - z); if (d < 3.4) hgt[o * M.nx + m] = Math.min(hgt[o * M.nx + m], y - .45 + Math.max(0, d - 2) * .3); } } }
   const bodenMat = (karte, gx, gz) => { karte.colorSpace = THREE.SRGBColorSpace; karte.anisotropy = 16; const m = new THREE.MeshStandardMaterial({ map: karte, roughness: 1 }); m.onBeforeCompile = s => {
-      s.uniforms.detail = { value: T.asphalt }; s.uniforms.uGr = { value: new THREE.Vector2(gx, gz) };
-      s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nuniform sampler2D detail;uniform vec2 uGr;')
+      s.uniforms.detail = { value: T.asphalt }; s.uniforms.detailN = { value: pbrVon(T.asphalt).normal }; s.uniforms.uGr = { value: new THREE.Vector2(gx, gz) };
+      s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nuniform sampler2D detail,detailN;uniform vec2 uGr;')
+        .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
+        { vec2 wq=vMapUv*uGr; float na=1.-smoothstep(8.,55.,vViewPosition.z); if(na>.01){ vec2 dq=(texture2D(detailN,wq*.55).xy+texture2D(detailN,wq*1.9).xy-1.)*na*.95; normal=normalize(normal+(viewMatrix*vec4(dq.x,0.,-dq.y,0.)).xyz); } }`)
         .replace('#include <map_fragment>', `#include <map_fragment>
         vec2 wp=vMapUv*uGr;
         float dn=texture2D(detail,wp*.55).g*.6+texture2D(detail,wp*.13).g*.4;
@@ -158,7 +161,7 @@ export async function buildWorld(scene, quality, progress, ST) {
         float nah=1.-smoothstep(12.,70.,vViewPosition.z), gr=smoothstep(.0,.05,diffuseColor.g-max(diffuseColor.r,diffuseColor.b)*.98);
         float f1=texture2D(detail,wp*2.3).g, f2=texture2D(detail,vec2(wp.x*6.1,wp.y*1.7)+wp.yx*.6).g;
         diffuseColor.rgb*=mix(1.,mix(.55+f1*.62,.35+f1*.45+f2*.55,gr),nah);
-        diffuseColor.rgb=mix(diffuseColor.rgb,diffuseColor.rgb*vec3(.95,1.18,.72),gr*.55);`); }; return m; };
+        diffuseColor.rgb=mix(diffuseColor.rgb,diffuseColor.rgb*vec3(1.32,1.38,.55),gr*.7);`); }; return m; };
   // ---------- Gelände ----------
   {
     const pos = new Float32Array(M.nx * M.ny * 3), uv = new Float32Array(M.nx * M.ny * 2), idx = [];
@@ -226,7 +229,7 @@ export async function buildWorld(scene, quality, progress, ST) {
   const ribbon = (P, w, lift, o, col, off = 0) => { for (let q = 1; q < P.length; q++) { const a = P[q - 1], b = P[q], l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, n = Math.ceil(l / 4), nx = -(b[1] - a[1]) / l, nz = (b[0] - a[0]) / l; for (let i = 0; i < n; i++) { const f = (t, s) => { const x = a[0] + (b[0] - a[0]) * t, z = a[1] + (b[1] - a[1]) * t; return V(x + nx * (off + s * w / 2), terrainH(x, z) + lift, z + nz * (off + s * w / 2)); }; quad(o, f(i / n, -1), f(i / n, 1), f((i + 1) / n, 1), f((i + 1) / n, -1), col); } } };
   const water = [];
   for (const l of world.lines) {
-    if (l.k === 'waterway' && l.v !== 'ditch') ribbon(l.p, l.v === 'river' ? 4 : 2.2, .18, water, 0x4a6a66);
+    if (l.k === 'waterway' && l.v !== 'ditch') ribbon(l.p, l.v === 'river' ? 4 : 2.2, .18, water, 0x3d4a3c);
   }
   const col = new THREE.Color();
   const quadMesh = (list, mat, uvS, ziel = scene) => {
@@ -237,8 +240,9 @@ export async function buildWorld(scene, quality, progress, ST) {
   };
   const std = (o) => new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .95, ...o });
   const SM = { asphalt: nassMat(std({ map: T.strasse, bumpMap: T.strasse, bumpScale: .5, side: 2 })), pave: nassMat(std({ map: T.pave, bumpMap: T.paveB, bumpScale: .8, side: 2 })), kerb: std({ map: T.plaster, side: 2 }), mark: std({ side: 2 }), rail: std({ metalness: .8, roughness: .35, side: 2 }) }, US_ = { asphalt: .25, pave: .6, kerb: .5, mark: 1, rail: 1 };
+  spiegelt(SM.asphalt, 1.5); spiegelt(SM.pave, 1.2);
   const wegeAus = ziel => { for (const k in SM) quadMesh(quads[k], SM[k], US_[k], ziel); quads = leer(); }; wegeAus(scene);
-  quadMesh(water, std({ roughness: .08, metalness: .2, transparent: true, opacity: .85, side: 2 }), 1);
+  quadMesh(water, spiegelt(std({ roughness: .08, metalness: .2, transparent: true, opacity: .85, side: 2 }), 1.6, UMWELT.zeit), 1); const wasser = water.filter((_, i) => i % 2 === 0).map(q => [(q[0].x + q[2].x) / 2, (q[0].y + q[2].y) / 2, (q[0].z + q[2].z) / 2]);
 
   // ---------- Häuser ----------
   let bufs = {}; const buf = k => bufs[k] ||= { p: [], n: [], u: [], c: [] };
@@ -424,5 +428,5 @@ export async function buildWorld(scene, quality, progress, ST) {
     zaunBau(D.zaun.filter(q => !aufWeg(q)), ziel, !neu); yield; baeume(D.trees, ziel); yield; buesche(D.busch, ziel); yield;
   }
   const bauteile = { GP, glasM, T, std, SM, quadMesh, kachel, fest, GB, MAT, textPlane, mesh, box, canvasTex, inPoly, platte, terrainH, bodenMat, holzM, UMWELT };
-  return { brich, kachelBau, bauteile, tuerBei, tueren, drinMain, geparkt, lampen: [...lampen, ...(world.zusatzlampen || [])], kacheln, addSeg, world, groundH, collide, buildingAt, freeNear, sign, roadsAt, segD, path, bounds: { x0: M.x0 + 8, x1: M.x0 + SX - 8, z0: zTop + 8, z1: M.z0 - 18 }, drin: (x, z) => drinMain(x, z) || ST.drin(x, z), ortho: { x0: M.x0, z0: zTop, w: SX, h: SZ }, stats: { get fenster() { return nFenster; }, get balken() { return nBalken; }, haeuser: world.buildings.length } };
+  return { wasser, brich, kachelBau, bauteile, tuerBei, tueren, drinMain, geparkt, lampen: [...lampen, ...(world.zusatzlampen || [])], kacheln, addSeg, world, groundH, collide, buildingAt, freeNear, sign, roadsAt, segD, path, bounds: { x0: M.x0 + 8, x1: M.x0 + SX - 8, z0: zTop + 8, z1: M.z0 - 18 }, drin: (x, z) => drinMain(x, z) || ST.drin(x, z), ortho: { x0: M.x0, z0: zTop, w: SX, h: SZ }, stats: { get fenster() { return nFenster; }, get balken() { return nBalken; }, haeuser: world.buildings.length } };
 }

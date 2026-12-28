@@ -1,0 +1,9 @@
+{
+  "name": "altingen",
+  "productName": "Altingen",
+  "version": "1.0.0",
+  "description": "Altingen als Windows-Programm",
+  "main": "main.cjs",
+  "scripts": { "bauen": "node bauen.mjs" },
+  "devDependencies": { "@electron/packager": "^20.3.1" }
+}

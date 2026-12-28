@@ -14,6 +14,20 @@ Der Browser öffnet sich von selbst. Beim nächsten Mal reicht im Ordner `node s
 
 Am besten läuft es in Chrome oder Edge mit eingeschalteter Hardwarebeschleunigung. Ruckelt es: Menü, Einstellungen, Grafik auf „niedrig“.
 
+## Als Windows-Programm
+
+Läuft in einem eigenen Fenster, ohne Browser. Einmal bauen (Node.js ab Version 22.12, lädt Electron herunter):
+
+```
+cd programm; npm install; npm run bauen
+```
+
+Danach `programm/fertig/Altingen-win32-x64/Altingen.exe` starten. F11 schaltet Vollbild. Zum Weitergeben den ganzen Ordner `Altingen-win32-x64` kopieren, auf dem anderen Rechner braucht es dann kein Node.js. Spielstände aus dem Browser werden nicht übernommen.
+
+## Grafik
+
+Spiegelungen, Lichtstrahlen, Leuchten, gestreute Halme und Blumen sowie die Farbstimmung lassen sich im Menü unter Einstellungen einzeln schalten. Spiegelungen kosten am meisten Leistung.
+
 ## Steuerung
 
 WASD laufen und fahren, Maus umsehen, Umschalt rennen, E sprechen, F einsteigen, M Karte, Esc Menü. Der Rest steht im Spiel unter „Steuerung“.

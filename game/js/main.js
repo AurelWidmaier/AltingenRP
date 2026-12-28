@@ -1,5 +1,6 @@
 import * as THREE from 'three';
-import { buildWorld, rng, UMWELT } from './world.js';
+import { buildWorld, rng, UMWELT, wiegen } from './world.js';
+import { streuung, pbrAlle } from './effekte.js';
 import { person, auto, AUTOS, figurenLaden, SICHT } from './figuren.js';
 import { streckeLaden, strecke } from './strecke.js';
 import { bahn } from './bahn.js';
@@ -57,6 +58,10 @@ for (const e of KA.Z.autos || []) if (AUTOS[e.n]) neuesAuto(e.n, e.f, e.x, e.z, 
 const merken = g => { if (!g?.besitz) return; Object.assign(g.besitz, { x: +g.position.x.toFixed(2), z: +g.position.z.toFixed(2), r: +g.rotation.y.toFixed(3) }); g.home = [g.besitz.x, g.besitz.z, g.besitz.r]; KA.sichern(); };
 const AH = autohaus({ scene, W, S, toast, klang: TON, KA, autos, neuesAuto, hud: () => hud() }); AH.aussteigen = () => einaus();
 const R13 = rosen13({ scene, W, toast, klang: TON }), RW = rewe({ scene, W, S, toast, klang: TON, KA, hud: () => hud() }), HS = verbund([R13, AH, RW]), PARKER = RW.parker.forEach(([x, z, r, c]) => { const g = auto('pkw', c); g.position.set(x, W.groundH(x, z), z); g.rotation.y = r; g.home = [x, z, r]; scene.add(g); autos.push(g); }), grund = () => HS.hoehe(S.x, S.z, S.y) ?? W.groundH(S.x, S.z);
+const STREU = streuung({ scene, W, E, UMWELT, wiegen });
+// Spiegelebene: Fliesen im Laden, sonst nasse Straße, sonst Bach in der Nähe
+let wasserT = 0, wasserN = null; const spiegelEbene = (c, dt) => { const h = HS.spiegel(S.x, S.z) ?? HS.spiegel(c.x, c.z); if (h != null) return h === false ? null : { y: h, weit: 60, hoch: .06, an: 1 }; if (UMWELT.nass.value > .12 && !S.zug) return { y: S.y + .03, weit: 130, hoch: 1.4, an: UMWELT.nass.value }; if ((wasserT -= dt) < 0) { wasserT = .4; let d = 34 * 34; wasserN = null; for (const w of W.wasser) { const e = (w[0] - c.x) ** 2 + (w[2] - c.z) ** 2; if (e < d) { d = e; wasserN = w; } } } return wasserN && c.y > wasserN[1] + .2 ? { y: wasserN[1], weit: 120, hoch: .9, an: 1 } : null; };
+{ let v; GR.ebene.vor = () => { v = player.visible; if (S.ego && !S.auto && !S.zug) player.visible = true; }; GR.ebene.nach = () => player.visible = v; }
 const VK = verkehr({ scene, W, S, TON });
 const INV = inventar({ S, TON, toast, hud: () => hud() });
 const GRUSS = ['Grüß Gott!', 'Morgâ! Au scho wach?', 'Schönes Wetter heut, gell?', 'Beim Gehr gibt’s frische Brezeln.', 'Pass auf den Verkehr auf!', 'Bisch du neu hier in Altingen?', 'I muss weiter, d’Kirch fängt a.'];
@@ -239,12 +244,12 @@ function tick(dt) {
   if (S.cam) { camera.position.set(...S.cam.slice(0, 3)); camera.lookAt(...S.cam.slice(3)); }
   const nz = E.schattenweite * .36, ziel = S.cam ? [S.cam[3], S.y, S.cam[5]] : S.playing ? [S.x + Math.sin(S.yaw) * nz, S.y, S.z + Math.cos(S.yaw) * nz] : [S.x, S.y, S.z];
   SICHT.copy(camera.position); GR.tick(dt, S, ziel, W); P.tick(dt, 1 - GR.nacht * .93, GR.wetter.wind);
-  mk.children[0].rotation.y += dt; missionTick(dt); HS.tick(dt, S); GR.zimmer(HS.licht(S), S.cam ? HS.innen(S.cam[0], S.cam[2]) : haus); mapT += dt; if (mapT > .06) { mapT = 0; drawMap(); if (!kc.hidden) karteMalen(); }
+  mk.children[0].rotation.y += dt; missionTick(dt); HS.tick(dt, S); GR.zimmer(HS.licht(S), S.cam ? HS.innen(S.cam[0], S.cam[2]) : haus); GR.effekte(dt, S.y, spiegelEbene(camera.position, dt)); STREU.tick(camera.position); mapT += dt; if (mapT > .06) { mapT = 0; drawMap(); if (!kc.hidden) karteMalen(); }
 }
 rolleSetzen(rolle); GR.anwenden(); if (Q.has('pos')) { const [x, z, a, b] = Q.get('pos').split(',').map(Number); setzen(x, z); S.yaw = a; S.pitch = b; await SK.sofort(x, z, 300); S.y = W.groundH(x, z); } MN.zeige('spielen');
-msg('Grafik wird vorbereitet …'); tick(.001); await GR.vorbereiten();
+msg('Grafik wird vorbereitet …'); tick(.001); pbrAlle(scene); await GR.vorbereiten();
 $('loading').textContent = ''; $('play').disabled = false; $('play').textContent = 'Spielen'; const info = { calls: 0, triangles: 0 };
 renderer.setAnimationLoop(now => {
   if (E.bildrate && now - last < 1000 / E.bildrate - 2) return; const roh = (now - last) / 1000, dt = Math.min(.05, roh); last = now; if (!window.__manual) { tick(dt); Object.assign(info, GR.rendern(scene, camera)); } fr++; ft += roh; if (ft > 1) { const v = fr / ft; $('fps').textContent = E.fps ? Math.round(v) + ' FPS' : ''; window.__fps = v; if (document.hasFocus() && !window.__manual && ft < 2) GR.messen(v); fr = 0; ft = 0; }
 });
-window.__game = { get player() { return player; }, R13, AH, RW, NJ, HS, autos, E, BA, SK, ST, einsteigen, GR, ES, KA, MN, P, info, beginne, abbrechen, schliesse, camera, get ergebnis() { return offen; }, TON, INV, VK, walkers, karteAn, wurf, S, K, W, tick, start, use, near, AUF, autos, einaus, MD, RO, rolleSetzen, target, renderer, render: () => GR.rendern(scene, camera), state: () => ({ mission: mi?.id, step, geld: S.geld, dinge: S.dinge, zahl: Object.fromEntries(Object.entries(KA.Z.missionen).map(([k, v]) => [k, v.n])), talk: !!talk, status: AUF.status() }) };
+window.__game = { get player() { return player; }, R13, AH, RW, NJ, STREU, UMWELT, HS, autos, E, BA, SK, ST, einsteigen, GR, ES, KA, MN, P, info, beginne, abbrechen, schliesse, camera, get ergebnis() { return offen; }, TON, INV, VK, walkers, karteAn, wurf, S, K, W, tick, start, use, near, AUF, autos, einaus, MD, RO, rolleSetzen, target, renderer, render: () => GR.rendern(scene, camera), state: () => ({ mission: mi?.id, step, geld: S.geld, dinge: S.dinge, zahl: Object.fromEntries(Object.entries(KA.Z.missionen).map(([k, v]) => [k, v.n])), talk: !!talk, status: AUF.status() }) };
