@@ -1,0 +1,8 @@
+// node leistung.mjs [alt] -> Bildrate und Zeichenlast an festen Punkten; "alt" lädt die Sicherung
+import puppeteer from 'puppeteer-core'; import fs from 'fs';
+const alt = process.argv[2]; const b = await puppeteer.launch({ executablePath: 'C:/Program Files/Google/Chrome/Application/chrome.exe', headless: true, args: ['--use-angle=d3d11', '--enable-gpu', '--ignore-gpu-blocklist', '--window-size=1280,720'] });
+try { const p = await b.newPage(); await p.setViewport({ width: 1280, height: 720 }); p.on('pageerror', e => console.log('[pageerror]', e.message));
+  if (alt) { await p.setRequestInterception(true); p.on('request', q => { const m = q.url().match(/\/js\/([\w]+\.js)/), f = m && `../../geodata/${alt}/${m[1]}`; f && fs.existsSync(f) ? q.respond({ status: 200, contentType: 'text/javascript', body: fs.readFileSync(f) }) : q.continue(); }); }
+  await p.goto('http://localhost:8420/?test=1&q=mittel'); await p.waitForFunction('window.__game', { timeout: 40000 }); await p.evaluate(() => __game.start()); await new Promise(r => setTimeout(r, 2500));
+  for (const [n, x, z] of [['Rosenstr', 141, -236], ['Kreuzung', -215, 288]]) { await p.evaluate((x, z) => { __game.S.x = x; __game.S.z = z; }, x, z); await new Promise(r => setTimeout(r, 1500)); console.log(alt || 'neu', n, await p.evaluate(() => new Promise(f => { let i = 0, t = performance.now(); const k = () => ++i < 60 ? requestAnimationFrame(k) : f(Math.round(60000 / (performance.now() - t)) + ' fps, ' + __game.renderer.info.render.calls + ' Aufrufe, ' + Math.round(__game.renderer.info.render.triangles / 1000) + 'k Dreiecke'); requestAnimationFrame(k); }))); }
+} finally { await b.close(); }

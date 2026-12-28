@@ -1,0 +1,45 @@
+{
+  "schwellen": [0, 100, 250, 480, 800, 1200],
+  "raenge": {
+    "opa": ["Sonntagsfahrer", "Gemütlicher", "Vielfahrer", "Dorfchauffeur", "Stammtischchef", "Ehrenbürger"],
+    "baeckerin": ["Aushilfe", "Azubine", "Gesellin", "Verkaufsleiterin", "Meisterin", "Chefin"],
+    "volksbank": ["Azubi", "Berater", "Filialberater", "Teamleiter", "Filialleiter", "Vorstand"],
+    "sparkasse": ["Azubi", "Berater", "Filialberater", "Teamleiter", "Filialleiter", "Vorstand"],
+    "polizist": ["Praktikant", "Wachtmeister", "Meister", "Obermeister", "Hauptmeister", "Revierleiter"],
+    "verbrecher": ["Anfänger", "Taschenspieler", "Brezeldieb", "Meisterdieb", "Phantom", "Legende"],
+    "feuerwehr": ["Anwärter", "Feuerwehrmann", "Oberfeuerwehrmann", "Hauptfeuerwehrmann", "Löschmeister", "Kommandant"],
+    "bewohner": ["Zugezogen", "Nachbar", "Vereinsmitglied", "Dorfkenner", "Gemeinderat", "Altinger Urgestein"]
+  },
+  "kleidung": {
+    "opa": { "3": { "top": "#3d4f6b" }, "5": { "top": "#5a1f2a" } },
+    "baeckerin": { "3": { "top": "#d9e4ee" }, "5": { "top": "#2f3a4a" } },
+    "volksbank": { "3": { "top": "#16386f" }, "5": { "top": "#15181f" } },
+    "sparkasse": { "3": { "top": "#8f1015" }, "5": { "top": "#15181f" } },
+    "polizist": { "3": { "top": "#16223d" }, "5": { "top": "#0f1626", "krawatte": "#d9b43a" } },
+    "verbrecher": { "3": { "legs": "#3a1418" }, "5": { "top": "#0e0e10" } },
+    "feuerwehr": { "2": { "helm": "#f2f2ea" }, "4": { "helm": "#c4201d" }, "5": { "helm": "#d9b43a" } },
+    "bewohner": { "3": { "top": "#2f6b4a" }, "5": { "top": "#27306b" } }
+  },
+  "koennen": [
+    { "id": "ausdauer", "name": "Ausdauer", "info": "Du läufst je Stufe 4 % schneller" },
+    { "id": "fahren", "name": "Fahrkunst", "info": "Fahrzeuge beschleunigen je Stufe 10 % besser" },
+    { "id": "lohn", "name": "Verhandeln", "info": "Aufträge bringen je Stufe 15 % mehr Geld" },
+    { "id": "druck", "name": "Strahlrohr", "info": "Der Wasserstrahl reicht weiter und löscht je Stufe 22 % stärker" },
+    { "id": "tank", "name": "Großer Tank", "info": "Das Löschfahrzeug fasst je Stufe 400 Liter mehr" },
+    { "id": "wurf", "name": "Wurfarm", "info": "Wasserbomben fliegen weiter und schneller hintereinander" }
+  ],
+  "erfolge": [
+    { "id": "erster", "name": "Erster Auftrag", "info": "Schließe einen Auftrag ab", "stat": "auftraege", "ab": 1 },
+    { "id": "fleissig", "name": "Fleißig", "info": "Schließe 25 Aufträge ab", "stat": "auftraege", "ab": 25 },
+    { "id": "perfekt", "name": "Saubere Arbeit", "info": "Hol zehnmal drei Sterne", "stat": "dreisterne", "ab": 10 },
+    { "id": "feuer", "name": "Wasser marsch", "info": "Lösche 5 Brände", "stat": "feuer", "ab": 5 },
+    { "id": "feuer2", "name": "Retter von Altingen", "info": "Lösche 30 Brände", "stat": "feuer", "ab": 30 },
+    { "id": "hydrant", "name": "Leitung steht", "info": "Schließ dreimal einen Hydranten an", "stat": "hydrant", "ab": 3 },
+    { "id": "nass", "name": "Klatschnass", "info": "Lande 50 Treffer mit Wasserbomben", "stat": "treffer", "ab": 50 },
+    { "id": "brezeln", "name": "Brezelkönigin", "info": "Bediene 50 Kunden", "stat": "verkauft", "ab": 50 },
+    { "id": "laufen", "name": "Wandertag", "info": "Lauf 10 km durchs Dorf", "stat": "gelaufen", "ab": 10000 },
+    { "id": "fahren", "name": "Kilometerfresser", "info": "Fahr 40 km", "stat": "gefahren", "ab": 40000 },
+    { "id": "vielseitig", "name": "Dorforiginal", "info": "Arbeite in allen acht Rollen", "stat": "rollen", "ab": 8 },
+    { "id": "spitze", "name": "Ganz oben", "info": "Erreiche in einer Rolle den höchsten Rang", "stat": "spitze", "ab": 1 }
+  ]
+}

@@ -1,0 +1,9 @@
+{
+  "name": "altingen-rp",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Altingen als Browserspiel",
+  "scripts": { "start": "node start.mjs" },
+  "engines": { "node": ">=18" }
+}

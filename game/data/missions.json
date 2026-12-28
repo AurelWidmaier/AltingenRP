@@ -1,0 +1,1165 @@
+{
+ "orte": {
+  "rathaus": {
+   "name": "Rathaus",
+   "pos": [
+    -142,
+    236
+   ]
+  },
+  "baecker": {
+   "name": "Bäckerei Gehr",
+   "pos": [
+    247.9,
+    -310.5
+   ]
+  },
+  "theke": {
+   "name": "Theke",
+   "pos": [
+    249.17,
+    -312.33
+   ]
+  },
+  "bahnhof": {
+   "name": "Bahnhof",
+   "pos": [
+    268,
+    -306
+   ]
+  },
+  "dorfplatz": {
+   "name": "Dorfplatz",
+   "pos": [
+    -126,
+    201
+   ]
+  },
+  "kirche": {
+   "name": "St. Magnus",
+   "pos": [
+    -114,
+    168
+   ]
+  },
+  "volksbank": {
+   "name": "Volksbank",
+   "pos": [
+    127,
+    8
+   ]
+  },
+  "sparkasse": {
+   "name": "Kreissparkasse",
+   "pos": [
+    113,
+    130
+   ]
+  },
+  "muehle": {
+   "name": "Mühlengehöft",
+   "pos": [
+    -84,
+    42
+   ]
+  },
+  "feuerwehr": {
+   "name": "Feuerwache",
+   "pos": [
+    610,
+    -30
+   ]
+  },
+  "asch": {
+   "name": "Autohaus Asch",
+   "pos": [
+    40,
+    -205
+   ]
+  },
+  "evkirche": {
+   "name": "Ev. Kirche",
+   "pos": [
+    -168,
+    325
+   ]
+  },
+  "leopold": {
+   "name": "Café Leopold",
+   "pos": [
+    -268,
+    303
+   ]
+  },
+  "pizzeria": {
+   "name": "Pizzeria",
+   "pos": [
+    -236,
+    296
+   ]
+  },
+  "rosen13": {
+   "name": "Rosenstraße 13",
+   "pos": [
+    139,
+    -230
+   ]
+  },
+  "tsv": {
+   "name": "TSV-Sportheim",
+   "pos": [
+    816,
+    31
+   ]
+  },
+  "tsvpark": {
+   "name": "Parkplatz am Sportheim",
+   "pos": [
+    874,
+    5
+   ]
+  }
+ },
+ "missionen": [
+  {
+   "id": "broetchen",
+   "rolle": "bewohner",
+   "titel": "Frühstück für alle",
+   "start": "rathaus",
+   "belohnung": 10,
+   "schritte": [
+    {
+     "typ": "gehe",
+     "ort": "baecker",
+     "radius": 4,
+     "text": "Lauf die Schwedenstraße runter zur Bäckerei Gehr"
+    },
+    {
+     "typ": "rede",
+     "ort": "baecker",
+     "wer": "Bäcker",
+     "text": "Hol 5 Brezeln",
+     "dialog": [
+      "Guten Morgen! Was darf's sein?",
+      "Fünf Brezeln? Kommt sofort, frisch aus dem Ofen.",
+      "Das macht 4,50 Euro. Einen schönen Tag noch!"
+     ],
+     "kosten": 4.5,
+     "gibt": "5 Brezeln"
+    },
+    {
+     "typ": "gehe",
+     "ort": "dorfplatz",
+     "radius": 4,
+     "text": "Bring die Brezeln zum Brunnen auf dem Dorfplatz",
+     "nimmt": "5 Brezeln"
+    }
+   ],
+   "ende": "Alle sind satt. Mission geschafft!",
+   "rang": 0,
+   "xp": 35,
+   "par": 170,
+   "info": "Hol Brezeln bei Gehr und bring sie zum Brunnen."
+  },
+  {
+   "id": "pfand",
+   "rolle": "bewohner",
+   "rang": 0,
+   "titel": "Pfand sammeln",
+   "info": "Sechs Stellen mit leeren Flaschen im Dorf finden.",
+   "start": "rathaus",
+   "belohnung": 12,
+   "xp": 35,
+   "schritte": [
+    {
+     "typ": "sammeln",
+     "was": "Pfandflasche",
+     "mehrzahl": "Pfandflaschen",
+     "anzahl": 6,
+     "text": "Such die Pfandflaschen, die Karte zeigt die nächste",
+     "steigt": {
+      "anzahl": 1,
+      "max": 14
+     }
+    }
+   ],
+   "ende": "Altingen ist wieder sauber!"
+  },
+  {
+   "id": "zeitung",
+   "rolle": "bewohner",
+   "rang": 1,
+   "titel": "Zeitungsrunde",
+   "info": "Fünf Haustüren, eine Uhr. Rennen lohnt sich.",
+   "start": "rathaus",
+   "belohnung": 20,
+   "xp": 55,
+   "schritte": [
+    {
+     "typ": "liefern",
+     "was": "Zeitung",
+     "anzahl": 5,
+     "text": "Bring die Zeitung zur nächsten Haustür",
+     "steigt": {
+      "anzahl": 0.5,
+      "max": 10
+     }
+    }
+   ],
+   "ende": "Alle haben ihre Zeitung!"
+  },
+  {
+   "id": "eier",
+   "rolle": "bewohner",
+   "rang": 2,
+   "titel": "Rohe Eier",
+   "info": "Fahr eine Palette Eier durchs Dorf. Bremsen und Kurven zählen.",
+   "start": "rathaus",
+   "belohnung": 30,
+   "xp": 70,
+   "schritte": [
+    {
+     "typ": "fahrt",
+     "fracht": "Eier",
+     "orte": [
+      "muehle",
+      "leopold",
+      "evkirche",
+      "rathaus"
+     ],
+     "text": "Nimm ein Auto (F) und fahr die Eier ganz sanft ans Ziel"
+    }
+   ],
+   "ende": "Sauber gefahren!"
+  },
+  {
+   "id": "zwerge",
+   "rolle": "bewohner",
+   "rang": 3,
+   "titel": "Vermisste Gartenzwerge",
+   "info": "Zehn Zwerge stehen verstreut im Dorf.",
+   "start": "rathaus",
+   "belohnung": 40,
+   "xp": 90,
+   "schritte": [
+    {
+     "typ": "sammeln",
+     "was": "Gartenzwerg",
+     "mehrzahl": "Gartenzwergen",
+     "anzahl": 10,
+     "text": "Finde die Gartenzwerge",
+     "weit": 320
+    }
+   ],
+   "ende": "Alle Zwerge sind daheim!"
+  },
+  {
+   "id": "fest",
+   "rolle": "bewohner",
+   "rang": 4,
+   "titel": "Einladungen zum Dorffest",
+   "info": "Acht Einladungen in knapper Zeit.",
+   "start": "rathaus",
+   "belohnung": 55,
+   "xp": 115,
+   "schritte": [
+    {
+     "typ": "liefern",
+     "was": "Einladung",
+     "anzahl": 8,
+     "text": "Bring die Einladung zur nächsten Haustür",
+     "eng": 0.85
+    }
+   ],
+   "ende": "Das ganze Dorf kommt!"
+  },
+  {
+   "id": "cruisen",
+   "rolle": "opa",
+   "titel": "Sonntagsrunde im 45er",
+   "start": "dorfplatz",
+   "belohnung": 15,
+   "schritte": [
+    {
+     "typ": "gehe",
+     "ort": "sparkasse",
+     "radius": 9,
+     "auto": true,
+     "text": "Steig mit F in dein 45er und fahr zur Kreissparkasse"
+    },
+    {
+     "typ": "gehe",
+     "ort": "volksbank",
+     "radius": 9,
+     "auto": true,
+     "text": "Weiter zur Volksbank, bitte hupen (H)"
+    },
+    {
+     "typ": "gehe",
+     "ort": "baecker",
+     "radius": 9,
+     "auto": true,
+     "text": "Auf einen Kaffee zur Bäckerei Gehr"
+    },
+    {
+     "typ": "gehe",
+     "ort": "rathaus",
+     "radius": 9,
+     "auto": true,
+     "text": "Gemütlich zurück zum Rathaus"
+    }
+   ],
+   "ende": "Schöne Runde, Opa!",
+   "rang": 0,
+   "xp": 40,
+   "par": 240,
+   "info": "Eine Runde im 45er: Sparkasse, Volksbank, Bäcker, Rathaus."
+  },
+  {
+   "id": "opa_eier",
+   "rolle": "opa",
+   "rang": 1,
+   "titel": "Eier vom Hof",
+   "info": "Rohe Eier im 45er. Wer rast, macht Rührei.",
+   "start": "dorfplatz",
+   "belohnung": 25,
+   "xp": 60,
+   "schritte": [
+    {
+     "typ": "fahrt",
+     "fracht": "Eier",
+     "orte": [
+      "muehle",
+      "evkirche",
+      "rathaus"
+     ],
+     "text": "Steig in den 45er (F) und fahr die Eier sanft ans Ziel"
+    }
+   ],
+   "ende": "Fast alle ganz geblieben!"
+  },
+  {
+   "id": "opa_oma",
+   "rolle": "opa",
+   "rang": 2,
+   "titel": "Oma muss zur Kirche",
+   "info": "Oma sitzt hinten und mag keine scharfen Kurven.",
+   "start": "dorfplatz",
+   "belohnung": 30,
+   "xp": 75,
+   "schritte": [
+    {
+     "typ": "fahrt",
+     "fracht": "Oma",
+     "orte": [
+      "kirche",
+      "leopold",
+      "evkirche",
+      "dorfplatz"
+     ],
+     "text": "Fahr Oma gemütlich zu ihren Terminen"
+    }
+   ],
+   "ende": "„Schee war’s, Opa!“"
+  },
+  {
+   "id": "opa_zwerg",
+   "rolle": "opa",
+   "rang": 3,
+   "titel": "Zwerge fürs Beet",
+   "info": "Sammle acht Gartenzwerge ein.",
+   "start": "dorfplatz",
+   "belohnung": 38,
+   "xp": 90,
+   "schritte": [
+    {
+     "typ": "sammeln",
+     "was": "Gartenzwerg",
+     "mehrzahl": "Gartenzwergen",
+     "anzahl": 8,
+     "text": "Sammle die Gartenzwerge ein",
+     "weit": 300
+    }
+   ],
+   "ende": "Das Beet ist komplett!"
+  },
+  {
+   "id": "opa_taxi",
+   "rolle": "opa",
+   "rang": 4,
+   "titel": "Taxi Opa",
+   "info": "Sechs Halte quer durchs Dorf, ohne zu rempeln.",
+   "start": "dorfplatz",
+   "belohnung": 60,
+   "xp": 120,
+   "schritte": [
+    {
+     "typ": "fahrt",
+     "fracht": "Oma",
+     "orte": [
+      "bahnhof",
+      "volksbank",
+      "sparkasse",
+      "leopold",
+      "muehle",
+      "dorfplatz"
+     ],
+     "text": "Fahr die Damen vom Kaffeekränzchen herum"
+    }
+   ],
+   "ende": "Fünf Sterne für Taxi Opa!"
+  },
+  {
+   "id": "theke",
+   "rolle": "baeckerin",
+   "titel": "Morgens an der Theke",
+   "start": "theke",
+   "belohnung": 10,
+   "schritte": [
+    {
+     "typ": "kasse",
+     "ort": "theke",
+     "anzahl": 6,
+     "text": "Bediene die Kunden mit den Tasten 1 bis 4"
+    }
+   ],
+   "ende": "Feierabend! Alle Kunden sind versorgt.",
+   "rang": 0,
+   "xp": 40,
+   "info": "Bediene Kunden. Wer schnell ist, bekommt Trinkgeld."
+  },
+  {
+   "id": "brot_tour",
+   "rolle": "baeckerin",
+   "rang": 1,
+   "titel": "Brötchen frei Haus",
+   "info": "Vier Tüten Brötchen, solange sie warm sind.",
+   "start": "baecker",
+   "belohnung": 22,
+   "xp": 55,
+   "schritte": [
+    {
+     "typ": "liefern",
+     "was": "Brötchentüte",
+     "anzahl": 4,
+     "text": "Bring die Brötchen zur nächsten Haustür",
+     "steigt": {
+      "anzahl": 0.5,
+      "max": 8
+     }
+    }
+   ],
+   "ende": "Alle frühstücken!"
+  },
+  {
+   "id": "samstag",
+   "rolle": "baeckerin",
+   "rang": 2,
+   "titel": "Samstagsandrang",
+   "info": "Zwölf Kunden mit wenig Geduld.",
+   "start": "theke",
+   "belohnung": 35,
+   "xp": 75,
+   "schritte": [
+    {
+     "typ": "kasse",
+     "ort": "theke",
+     "anzahl": 12,
+     "geduld": 8,
+     "text": "Schnell! Bediene die Kunden mit den Tasten 1 bis 4"
+    }
+   ],
+   "ende": "Geschafft, die Theke ist leer."
+  },
+  {
+   "id": "torte",
+   "rolle": "baeckerin",
+   "rang": 3,
+   "titel": "Die Hochzeitstorte",
+   "info": "Drei Stockwerke Torte im Auto. Ganz ruhig fahren.",
+   "start": "baecker",
+   "belohnung": 50,
+   "xp": 95,
+   "schritte": [
+    {
+     "typ": "fahrt",
+     "fracht": "Torte",
+     "orte": [
+      "volksbank",
+      "muehle",
+      "kirche"
+     ],
+     "text": "Nimm ein Auto (F) und fahr die Torte heil zur Kirche"
+    }
+   ],
+   "ende": "Das Brautpaar strahlt!"
+  },
+  {
+   "id": "fruehstueck",
+   "rolle": "baeckerin",
+   "rang": 4,
+   "titel": "Frühstück fürs halbe Dorf",
+   "info": "Acht Haustüren in knapper Zeit.",
+   "start": "baecker",
+   "belohnung": 60,
+   "xp": 115,
+   "schritte": [
+    {
+     "typ": "liefern",
+     "was": "Frühstückskorb",
+     "anzahl": 8,
+     "text": "Bring den Frühstückskorb zur nächsten Haustür",
+     "eng": 0.85
+    }
+   ],
+   "ende": "Chefinnen-Niveau!"
+  },
+  {
+   "id": "schlacht_vb",
+   "rolle": "volksbank",
+   "titel": "Bankenschlacht",
+   "start": "volksbank",
+   "belohnung": 25,
+   "schritte": [
+    {
+     "typ": "wasserschlacht",
+     "ort": "sparkasse",
+     "gegner": "sparkasse",
+     "anzahl": 10,
+     "text": "Triff die Kreissparkasse mit Wasserbomben (Linksklick)"
+    }
+   ],
+   "ende": "Die Volksbank gewinnt! Alle sind klatschnass.",
+   "rang": 0,
+   "xp": 45,
+   "info": "Triff die Kreissparkasse mit Wasserbomben, bevor du selbst nass wirst."
+  },
+  {
+   "id": "post_volksbank",
+   "rolle": "volksbank",
+   "rang": 1,
+   "titel": "Eilpost",
+   "info": "Bring Kontoauszüge zu Fuß an vier Haustüren. Die Uhr läuft.",
+   "start": "volksbank",
+   "belohnung": 22,
+   "xp": 55,
+   "schritte": [
+    {
+     "typ": "liefern",
+     "was": "Kontoauszug",
+     "anzahl": 4,
+     "text": "Bring die Kontoauszüge zur nächsten Haustür",
+     "steigt": {
+      "anzahl": 0.5,
+      "max": 8
+     }
+    }
+   ],
+   "ende": "Alle Briefe zugestellt!"
+  },
+  {
+   "id": "koffer_volksbank",
+   "rolle": "volksbank",
+   "rang": 2,
+   "titel": "Der Geldkoffer",
+   "info": "Fahr den Geldkoffer ohne Rempler durchs Dorf. Nimm dir ein geparktes Auto.",
+   "start": "volksbank",
+   "belohnung": 35,
+   "xp": 70,
+   "schritte": [
+    {
+     "typ": "fahrt",
+     "fracht": "Koffer",
+     "orte": [
+      "rathaus",
+      "asch",
+      "baecker",
+      "volksbank"
+     ],
+     "text": "Nimm ein Auto (F) und fahr den Geldkoffer sanft ans Ziel"
+    }
+   ],
+   "ende": "Kein Kratzer am Koffer!"
+  },
+  {
+   "id": "gross_volksbank",
+   "rolle": "volksbank",
+   "rang": 3,
+   "titel": "Die große Bankenschlacht",
+   "info": "Acht Gegner, zwanzig Treffer. Bleib in Bewegung.",
+   "start": "volksbank",
+   "belohnung": 50,
+   "xp": 95,
+   "schritte": [
+    {
+     "typ": "wasserschlacht",
+     "ort": "sparkasse",
+     "gegner": "sparkasse",
+     "gegnerzahl": 8,
+     "anzahl": 20,
+     "text": "Acht Gegner! Triff die Kreissparkasse 20 Mal (Linksklick)"
+    }
+   ],
+   "ende": "Die Volksbank gewinnt haushoch!"
+  },
+  {
+   "id": "spar_volksbank",
+   "rolle": "volksbank",
+   "rang": 4,
+   "titel": "Weltspartag",
+   "info": "Sieben Sparschweine in knapper Zeit verteilen.",
+   "start": "volksbank",
+   "belohnung": 60,
+   "xp": 115,
+   "schritte": [
+    {
+     "typ": "liefern",
+     "was": "Sparschwein",
+     "anzahl": 7,
+     "text": "Bring das Sparschwein zur nächsten Haustür",
+     "eng": 0.85
+    }
+   ],
+   "ende": "Alle Kinder haben ihr Sparschwein."
+  },
+  {
+   "id": "schlacht_ksk",
+   "rolle": "sparkasse",
+   "titel": "Bankenschlacht",
+   "start": "sparkasse",
+   "belohnung": 25,
+   "schritte": [
+    {
+     "typ": "wasserschlacht",
+     "ort": "volksbank",
+     "gegner": "volksbank",
+     "anzahl": 10,
+     "text": "Triff die Volksbank mit Wasserbomben (Linksklick)"
+    }
+   ],
+   "ende": "Die Kreissparkasse gewinnt! Alle sind klatschnass.",
+   "rang": 0,
+   "xp": 45,
+   "info": "Triff die Volksbank mit Wasserbomben, bevor du selbst nass wirst."
+  },
+  {
+   "id": "post_sparkasse",
+   "rolle": "sparkasse",
+   "rang": 1,
+   "titel": "Eilpost",
+   "info": "Bring Kontoauszüge zu Fuß an vier Haustüren. Die Uhr läuft.",
+   "start": "sparkasse",
+   "belohnung": 22,
+   "xp": 55,
+   "schritte": [
+    {
+     "typ": "liefern",
+     "was": "Kontoauszug",
+     "anzahl": 4,
+     "text": "Bring die Kontoauszüge zur nächsten Haustür",
+     "steigt": {
+      "anzahl": 0.5,
+      "max": 8
+     }
+    }
+   ],
+   "ende": "Alle Briefe zugestellt!"
+  },
+  {
+   "id": "koffer_sparkasse",
+   "rolle": "sparkasse",
+   "rang": 2,
+   "titel": "Der Geldkoffer",
+   "info": "Fahr den Geldkoffer ohne Rempler durchs Dorf. Nimm dir ein geparktes Auto.",
+   "start": "sparkasse",
+   "belohnung": 35,
+   "xp": 70,
+   "schritte": [
+    {
+     "typ": "fahrt",
+     "fracht": "Koffer",
+     "orte": [
+      "rathaus",
+      "asch",
+      "baecker",
+      "sparkasse"
+     ],
+     "text": "Nimm ein Auto (F) und fahr den Geldkoffer sanft ans Ziel"
+    }
+   ],
+   "ende": "Kein Kratzer am Koffer!"
+  },
+  {
+   "id": "gross_sparkasse",
+   "rolle": "sparkasse",
+   "rang": 3,
+   "titel": "Die große Bankenschlacht",
+   "info": "Acht Gegner, zwanzig Treffer. Bleib in Bewegung.",
+   "start": "sparkasse",
+   "belohnung": 50,
+   "xp": 95,
+   "schritte": [
+    {
+     "typ": "wasserschlacht",
+     "ort": "volksbank",
+     "gegner": "volksbank",
+     "gegnerzahl": 8,
+     "anzahl": 20,
+     "text": "Acht Gegner! Triff die Volksbank 20 Mal (Linksklick)"
+    }
+   ],
+   "ende": "Die Kreissparkasse gewinnt haushoch!"
+  },
+  {
+   "id": "spar_sparkasse",
+   "rolle": "sparkasse",
+   "rang": 4,
+   "titel": "Weltspartag",
+   "info": "Sieben Sparschweine in knapper Zeit verteilen.",
+   "start": "sparkasse",
+   "belohnung": 60,
+   "xp": 115,
+   "schritte": [
+    {
+     "typ": "liefern",
+     "was": "Sparschwein",
+     "anzahl": 7,
+     "text": "Bring das Sparschwein zur nächsten Haustür",
+     "eng": 0.85
+    }
+   ],
+   "ende": "Alle Kinder haben ihr Sparschwein."
+  },
+  {
+   "id": "streife",
+   "rolle": "polizist",
+   "titel": "Der Brezeldieb",
+   "start": "rathaus",
+   "belohnung": 30,
+   "schritte": [
+    {
+     "typ": "fangen",
+     "text": "Schnapp den Brezeldieb. Mit Umschalt rennst du schneller als er"
+    }
+   ],
+   "ende": "Dieb gefasst, die Brezeln sind gerettet!",
+   "rang": 0,
+   "xp": 40,
+   "info": "Hol den Brezeldieb zu Fuß ein."
+  },
+  {
+   "id": "blitzer",
+   "rolle": "polizist",
+   "rang": 1,
+   "titel": "Tempokontrolle",
+   "info": "Miss mit der Laserpistole, wer schneller als 50 fährt.",
+   "start": "rathaus",
+   "belohnung": 28,
+   "xp": 60,
+   "schritte": [
+    {
+     "typ": "blitzen",
+     "anzahl": 3,
+     "steigt": {
+      "anzahl": 0.5,
+      "max": 7
+     },
+     "text": "Stell dich an die Schwedenstraße, ziel auf Autos und miss mit Linksklick"
+    }
+   ],
+   "ende": "Jetzt fahren alle langsamer."
+  },
+  {
+   "id": "meisterdieb",
+   "rolle": "polizist",
+   "rang": 2,
+   "titel": "Der Meisterdieb",
+   "info": "Er ist fast so schnell wie du. Schneide ihm den Weg ab.",
+   "start": "rathaus",
+   "belohnung": 40,
+   "xp": 80,
+   "schritte": [
+    {
+     "typ": "fangen",
+     "tempo": 7.2,
+     "text": "Schnapp den Meisterdieb. Iss eine Brezel (I), dann bist du schneller"
+    }
+   ],
+   "ende": "Der Meisterdieb ist gefasst!"
+  },
+  {
+   "id": "spuren",
+   "rolle": "polizist",
+   "rang": 3,
+   "titel": "Diebesgut sicherstellen",
+   "info": "Acht geklaute Gartenzwerge sind im Dorf versteckt.",
+   "start": "rathaus",
+   "belohnung": 42,
+   "xp": 90,
+   "schritte": [
+    {
+     "typ": "sammeln",
+     "was": "Gartenzwerg",
+     "mehrzahl": "Gartenzwergen",
+     "anzahl": 8,
+     "text": "Stell die gestohlenen Gartenzwerge sicher",
+     "weit": 300
+    },
+    {
+     "typ": "fangen",
+     "tempo": 6.9,
+     "text": "Da läuft der Dieb! Hinterher!"
+    }
+   ],
+   "ende": "Fall gelöst!"
+  },
+  {
+   "id": "kontrolle",
+   "rolle": "polizist",
+   "rang": 4,
+   "titel": "Großkontrolle",
+   "info": "Sieben Raser an einem Nachmittag.",
+   "start": "rathaus",
+   "belohnung": 60,
+   "xp": 115,
+   "schritte": [
+    {
+     "typ": "blitzen",
+     "anzahl": 7,
+     "text": "Miss sieben Raser an der Schwedenstraße"
+    }
+   ],
+   "ende": "Altingen ist sicherer geworden."
+  },
+  {
+   "id": "brezelklau",
+   "rolle": "verbrecher",
+   "titel": "Der große Brezelklau",
+   "start": "bahnhof",
+   "belohnung": 40,
+   "schritte": [
+    {
+     "typ": "gehe",
+     "ort": "baecker",
+     "radius": 3,
+     "gibt": "Brezelkorb",
+     "text": "Schnapp dir den Brezelkorb von der Theke"
+    },
+    {
+     "typ": "fliehen",
+     "ort": "muehle",
+     "radius": 6,
+     "nimmt": "Brezelkorb",
+     "text": "Hau ab! Versteck dich am Mühlengehöft, die Polizei ist hinter dir"
+    }
+   ],
+   "ende": "Entkommen. Die Beute schmeckt noch warm!",
+   "rang": 0,
+   "xp": 45,
+   "par": 85,
+   "info": "Korb schnappen und zur Mühle entkommen."
+  },
+  {
+   "id": "zwergklau",
+   "rolle": "verbrecher",
+   "rang": 1,
+   "titel": "Zwerge befreien",
+   "info": "Fünf Gartenzwerge, eine Streife. Bleib außer Sicht.",
+   "start": "bahnhof",
+   "belohnung": 30,
+   "xp": 65,
+   "schritte": [
+    {
+     "typ": "sammeln",
+     "was": "Gartenzwerg",
+     "mehrzahl": "Gartenzwergen",
+     "anzahl": 5,
+     "text": "Sammle die Zwerge ein, ohne dass die Streife dich sieht",
+     "streife": 1,
+     "weit": 180
+    }
+   ],
+   "ende": "Fünf Zwerge in Freiheit!"
+  },
+  {
+   "id": "schwarz",
+   "rolle": "verbrecher",
+   "rang": 2,
+   "titel": "Schwarzmarkt für Brezeln",
+   "info": "Fünf Kunden warten auf heiße Ware.",
+   "start": "bahnhof",
+   "belohnung": 38,
+   "xp": 75,
+   "schritte": [
+    {
+     "typ": "liefern",
+     "was": "Heiße Brezel",
+     "anzahl": 5,
+     "text": "Bring die heiße Ware zum nächsten Kunden",
+     "eng": 0.8
+    }
+   ],
+   "ende": "Alles verkauft, keiner hat was gesehen."
+  },
+  {
+   "id": "zwergkoenig",
+   "rolle": "verbrecher",
+   "rang": 3,
+   "titel": "Der Zwergenkönig",
+   "info": "Neun Zwerge und zwei Streifen.",
+   "start": "bahnhof",
+   "belohnung": 50,
+   "xp": 95,
+   "schritte": [
+    {
+     "typ": "sammeln",
+     "was": "Gartenzwerg",
+     "mehrzahl": "Gartenzwergen",
+     "anzahl": 9,
+     "text": "Sammle die Zwerge ein, zwei Streifen sind unterwegs",
+     "streife": 2,
+     "weit": 240
+    }
+   ],
+   "ende": "Das Phantom war hier."
+  },
+  {
+   "id": "grosserklau",
+   "rolle": "verbrecher",
+   "rang": 4,
+   "titel": "Der ganz große Brezelklau",
+   "info": "Drei Polizisten sind hinter dir her.",
+   "start": "bahnhof",
+   "belohnung": 70,
+   "xp": 125,
+   "par": 85,
+   "schritte": [
+    {
+     "typ": "gehe",
+     "ort": "baecker",
+     "radius": 3,
+     "gibt": "Brezelkorb",
+     "text": "Schnapp dir den Brezelkorb von der Theke"
+    },
+    {
+     "typ": "fliehen",
+     "ort": "muehle",
+     "radius": 6,
+     "nimmt": "Brezelkorb",
+     "text": "Drei Polizisten! Ab zum Mühlengehöft",
+     "verfolger": 3,
+     "tempo": 6.9
+    }
+   ],
+   "ende": "Legendär entkommen!"
+  },
+  {
+   "id": "container",
+   "rolle": "feuerwehr",
+   "rang": 0,
+   "titel": "Der brennende Container",
+   "info": "Kleiner Brand zum Einstieg: hinfahren, Schlauch holen, löschen.",
+   "start": "feuerwehr",
+   "belohnung": 20,
+   "xp": 45,
+   "schritte": [
+    {
+     "typ": "loeschen",
+     "art": "muell",
+     "text": "Fahr zum Einsatzort"
+    }
+   ],
+   "ende": "Feuer aus! Gute Arbeit."
+  },
+  {
+   "id": "fahrzeug",
+   "rolle": "feuerwehr",
+   "rang": 1,
+   "titel": "Fahrzeugbrand",
+   "info": "Ein Auto steht in Flammen.",
+   "start": "feuerwehr",
+   "belohnung": 30,
+   "xp": 65,
+   "schritte": [
+    {
+     "typ": "loeschen",
+     "art": "auto",
+     "text": "Fahr zum Einsatzort"
+    }
+   ],
+   "ende": "Gelöscht. Den Wagen kann man leider nur noch abschleppen."
+  },
+  {
+   "id": "heu",
+   "rolle": "feuerwehr",
+   "rang": 1,
+   "titel": "Brennende Heuballen",
+   "info": "Heu glüht lange nach. Geduld und Wasser helfen.",
+   "start": "feuerwehr",
+   "belohnung": 32,
+   "xp": 70,
+   "schritte": [
+    {
+     "typ": "loeschen",
+     "art": "heu",
+     "text": "Fahr zum Einsatzort"
+    }
+   ],
+   "ende": "Alles aus, auch die Glutnester."
+  },
+  {
+   "id": "einsatz",
+   "rolle": "feuerwehr",
+   "titel": "Einsatz im Ortskern",
+   "start": "feuerwehr",
+   "belohnung": 55,
+   "schritte": [
+    {
+     "typ": "loeschen",
+     "art": "muell",
+     "ort": "bahnhof",
+     "text": "Fahr zum Bahnhof"
+    },
+    {
+     "typ": "loeschen",
+     "art": "auto",
+     "ort": "sparkasse",
+     "text": "Nächster Brand bei der Kreissparkasse"
+    },
+    {
+     "typ": "loeschen",
+     "art": "huette",
+     "ort": "dorfplatz",
+     "text": "Letzter Brand auf dem Dorfplatz"
+    }
+   ],
+   "ende": "Feuer aus! Danke an die Freiwillige Feuerwehr.",
+   "rang": 2,
+   "xp": 110,
+   "info": "Drei Brände hintereinander: Bahnhof, Sparkasse, Dorfplatz."
+  },
+  {
+   "id": "huette",
+   "rolle": "feuerwehr",
+   "rang": 2,
+   "titel": "Gartenhütte in Flammen",
+   "info": "Zwölf Brandherde rund um eine Holzhütte.",
+   "start": "feuerwehr",
+   "belohnung": 40,
+   "xp": 85,
+   "schritte": [
+    {
+     "typ": "loeschen",
+     "art": "huette",
+     "text": "Fahr zum Einsatzort"
+    }
+   ],
+   "ende": "Die Nachbarhütten sind gerettet."
+  },
+  {
+   "id": "wohnhaus",
+   "rolle": "feuerwehr",
+   "rang": 3,
+   "titel": "Wohnungsbrand",
+   "info": "Flammen aus den Fenstern. Der Tank allein reicht nicht.",
+   "start": "feuerwehr",
+   "belohnung": 60,
+   "xp": 115,
+   "schritte": [
+    {
+     "typ": "loeschen",
+     "art": "haus",
+     "text": "Fahr zum Einsatzort"
+    }
+   ],
+   "ende": "Haus gerettet! Altingen ist stolz auf dich."
+  },
+  {
+   "id": "dachstuhl",
+   "rolle": "feuerwehr",
+   "rang": 4,
+   "titel": "Dachstuhlbrand",
+   "info": "Der schwerste Einsatz: Hydrant anschließen und hoch zielen.",
+   "start": "feuerwehr",
+   "belohnung": 85,
+   "xp": 150,
+   "schritte": [
+    {
+     "typ": "loeschen",
+     "art": "dach",
+     "text": "Fahr zum Einsatzort"
+    }
+   ],
+   "ende": "Dachstuhl gelöscht. Das war Kommandanten-Arbeit."
+  },
+  {
+   "id": "heimspiel",
+   "rolle": "bewohner",
+   "rang": 2,
+   "titel": "Kuchen fürs Heimspiel",
+   "info": "Der TSV spielt daheim. Bring den Kuchen heil zum Sportheim.",
+   "start": "rathaus",
+   "belohnung": 32,
+   "xp": 70,
+   "schritte": [
+    {
+     "typ": "fahrt",
+     "fracht": "Kuchen",
+     "orte": [
+      "baecker",
+      "tsv"
+     ],
+     "text": "Nimm ein Auto (F), hol den Kuchen und fahr ihn sanft zum Sportheim"
+    }
+   ],
+   "ende": "Der Kuchen war vor dem Anpfiff weg."
+  },
+  {
+   "id": "stammtisch",
+   "rolle": "opa",
+   "rang": 1,
+   "titel": "Stammtisch beim TSV",
+   "info": "Erst an der Mühle vorbei, dann hoch zum Sportheim.",
+   "start": "dorfplatz",
+   "belohnung": 26,
+   "xp": 60,
+   "par": 300,
+   "schritte": [
+    {
+     "typ": "gehe",
+     "ort": "muehle",
+     "radius": 8,
+     "auto": true,
+     "text": "Fahr im 45er am Mühlengehöft vorbei"
+    },
+    {
+     "typ": "gehe",
+     "ort": "tsv",
+     "radius": 8,
+     "auto": true,
+     "text": "Fahr hoch zum TSV-Sportheim an der Hartstraße"
+    }
+   ],
+   "ende": "„Do hocket die, wo immer do hocket.“"
+  },
+  {
+   "id": "grillhuette",
+   "rolle": "feuerwehr",
+   "rang": 2,
+   "titel": "Feuer am Sportheim",
+   "info": "Die Grillhütte am Hartwaldstadion brennt. Weit draußen, Wasser ist knapp.",
+   "start": "feuerwehr",
+   "belohnung": 42,
+   "xp": 85,
+   "schritte": [
+    {
+     "typ": "loeschen",
+     "art": "huette",
+     "ort": "tsvpark",
+     "text": "Fahr zum Sportheim"
+    }
+   ],
+   "ende": "Das Spiel kann weitergehen!"
+  }
+ ]
+}

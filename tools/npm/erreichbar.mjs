@@ -1,0 +1,11 @@
+// node erreichbar.mjs -> Flutfüllung ab der Feuerwache: welche Einsatzorte erreicht das Löschfahrzeug?
+import puppeteer from 'puppeteer-core';
+const b = await puppeteer.launch({ executablePath: 'C:/Program Files/Google/Chrome/Application/chrome.exe', headless: true, args: ['--use-angle=d3d11', '--enable-gpu', '--ignore-gpu-blocklist'] });
+try { const p = await b.newPage(); await p.setViewport({ width: 480, height: 270 }); p.on('pageerror', e => console.log('[pageerror]', e.message)); await p.goto('http://localhost:8420/?test=1&q=niedrig'); await p.waitForFunction('window.__game', { timeout: 45000 });
+  console.log(await p.evaluate(async () => { window.__manual = true; const { hausfronten } = await import('./js/feuer.js'); const G = __game, W = G.W, B = W.bounds, c = 1, nx = Math.ceil((B.x1 - B.x0) / c), nz = Math.ceil((B.z1 - B.z0) / c), g = G.autos.find(a => a.typ === 'feuerwehr'), o = [];
+    for (const R of [1.3, 1.6]) { const seen = new Uint8Array(nx * nz), frei = (i, j) => { const x = B.x0 + i * c, z = B.z0 + j * c; if (W.buildingAt(x, z)) return false; const q = { x, z }; W.collide(q, R); return Math.hypot(q.x - x, q.z - z) < .01; };
+      const st = [[Math.round((g.position.x - B.x0) / c), Math.round((g.position.z - B.z0) / c)]]; o.push(`Radius ${R}: Start frei ${frei(...st[0])}`); seen[st[0][1] * nx + st[0][0]] = 1; let n = 0; while (st.length) { const [i, j] = st.pop(); n++; for (const [a, d] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const I = i + a, J = j + d; if (I < 0 || J < 0 || I >= nx || J >= nz || seen[J * nx + I]) continue; if (frei(I, J)) { seen[J * nx + I] = 1; st.push([I, J]); } } }
+      const da = (x, z, r) => { const i = Math.round((x - B.x0) / c), j = Math.round((z - B.z0) / c); for (let a = -r; a <= r; a++) for (let d = -r; d <= r; d++) if (a * a + d * d <= r * r && seen[(j + d) * nx + i + a]) return true; return false; };
+      const F = hausfronten(W), weg = F.filter(f => !da(f.x, f.z, 8)); o.push(`erreicht ${n} m², Fronten ${F.length}, nicht erreichbar ${weg.length}: ${weg.slice(0, 12).map(f => f.adresse).join(', ')}`); o.push('Orte ohne Zufahrt (12 m): ' + Object.entries(G.MD.orte).filter(([, q]) => !da(...q.pos, 12)).map(([k]) => k).join(', ')); }
+    return o.join('\n'); }));
+} finally { await b.close(); }

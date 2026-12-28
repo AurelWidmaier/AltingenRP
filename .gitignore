@@ -1,0 +1,5 @@
+node_modules/
+geodata/
+bsp_pics/
+*.log
+__pycache__/

@@ -1,0 +1,10 @@
+[
+  { "id": "opa", "name": "Opa", "info": "Cruist im 45er durchs Dorf.", "start": "dorfplatz", "auto": "45er", "look": { "top": "#7d8a5c", "legs": "#6b5b45", "hair": "#e8e6e0", "hut": "schieber" } },
+  { "id": "baeckerin", "name": "Bäckerfrau", "info": "Verkauft Brezeln bei Gehr.", "start": "baecker", "look": { "top": "#f0ede6", "legs": "#4a4a55", "hair": "#7a4a26", "apron": true, "zopf": true } },
+  { "id": "volksbank", "name": "Volksbank", "info": "Wasserschlacht gegen die Kreissparkasse.", "start": "volksbank", "look": { "top": "#1f4f9c", "legs": "#23262e", "hair": "#3a2618", "krawatte": "#ff7a1a" } },
+  { "id": "sparkasse", "name": "Kreissparkasse", "info": "Wasserschlacht gegen die Volksbank.", "start": "sparkasse", "look": { "top": "#c4161c", "legs": "#23262e", "hair": "#8a6a3a", "krawatte": "#ffffff" } },
+  { "id": "polizist", "name": "Polizist", "info": "Jagt den Brezeldieb.", "start": "rathaus", "auto": "polizei", "look": { "top": "#1d2f52", "legs": "#1a2438", "hair": "#3a2618", "hut": "polizei" } },
+  { "id": "verbrecher", "name": "Verbrecher", "info": "Klaut Brezeln und haut ab.", "start": "bahnhof", "look": { "top": "#2a2a2c", "legs": "#1c1c20", "hair": "#1a1512", "hut": "maske" } },
+  { "id": "feuerwehr", "name": "Freiwillige Feuerwehr", "info": "Löscht mit dem Löschfahrzeug.", "start": "feuerwehr", "auto": "feuerwehr", "look": { "top": "#23304a", "legs": "#23304a", "hair": "#3a2618", "hut": "helm" } },
+  { "id": "bewohner", "name": "Bewohner", "info": "Holt Frühstück, erkundet Altingen.", "start": "rathaus", "look": { "top": "#9c2f2a", "legs": "#2b3240", "hair": "#3a2618" } }
+]

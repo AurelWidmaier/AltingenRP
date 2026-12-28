@@ -1,0 +1,13 @@
+// node treffbar.mjs -> rechnet für alle Einsatzhäuser nach, ob jede Flamme von der Straße aus mit dem Strahl erreichbar ist
+import puppeteer from 'puppeteer-core';
+const b = await puppeteer.launch({ executablePath: 'C:/Program Files/Google/Chrome/Application/chrome.exe', headless: true, args: ['--use-angle=d3d11', '--enable-gpu', '--ignore-gpu-blocklist'] });
+try { const p = await b.newPage(); await p.setViewport({ width: 480, height: 270 }); p.on('pageerror', e => console.log('[pageerror]', e.message)); await p.goto('http://localhost:8420/?test=1&q=niedrig'); await p.waitForFunction('window.__game', { timeout: 45000 });
+  console.log(await p.evaluate(() => { window.__manual = true; const G = __game, W = G.W, F = G.AUF.F, L = G.AUF.fronten, alle = [...L], o = [], t0 = performance.now(); G.start();
+    for (const art of ['haus', 'dach']) { let zellen = 0, weg = 0, n = 0; const schlecht = []; for (const f of alle) { if (performance.now() - t0 > (art === 'haus' ? 22000 : 44000)) break; n++; L.length = 0; L.push(f); F.start({ art }); const A = F.A, D = A.dach; let fehl = 0;
+      const plaetze = []; for (const d of [9, 13, 18, 24, 6]) for (const s of [0, -5, 5, -10, 10]) { const x = f.mx + f.nx * d - f.nz * s, z = f.mz + f.nz * d + f.nx * s, q = { x, z }; if (W.buildingAt(x, z)) continue; W.collide(q, .35); if (Math.hypot(q.x - x, q.z - z) < .01) plaetze.push([x, W.groundH(x, z) + 1.18, z]); }
+      const prall = (x, y, z) => { if (y < W.groundH(x, z)) return true; const b = W.buildingAt(x, z); if (!b) return false; if (b === D.b) return y < D.traufe + (D.dachY - D.traufe) * Math.min(1, Math.max(0, (D.f.mx - x) * D.f.nx + (D.f.mz - z) * D.f.nz) / D.halb) - .3; return y < b.y1 - 1.6; };
+      const trifft = c => { const r = c.gr * 1.05 + .15; for (const [x0, y0, z0] of plaetze) { const h = Math.hypot(c.x - x0, c.z - z0), ux = (c.x - x0) / h, uz = (c.z - z0) / h; for (let w = -.1; w < 1.15; w += .05) { let x = x0, y = y0, z = z0, vy = Math.sin(w) * 27 + .5; const vh = Math.cos(w) * 27; for (let i = 0; i < 100; i++) { const dt = 1 / 60; vy -= 6.5 * dt; x += ux * vh * dt; y += vy * dt; z += uz * vh * dt; const dx = x - c.x, dy = y - c.y - .35, dz = z - c.z; if (dx * dx + dy * dy * .7 + dz * dz < r * r) return true; if (prall(x, y, z)) break; } } } return false; };
+      for (const c of A.z) { zellen++; if (!trifft(c)) { weg++; fehl++; } } if (fehl) schlecht.push(`${f.adresse} ${fehl}/${A.z.length} (Tiefe ${D.halb.toFixed(0)}, Plätze ${plaetze.length})`); }
+      o.push(`${art}: ${n} von ${alle.length} Häusern, ${zellen} Flammen, nicht treffbar ${weg} an ${schlecht.length} Häusern: ${schlecht.slice(0, 14).join('; ')}`); }
+    F.stop(); return o.join('\n'); }));
+} finally { await b.close(); }
