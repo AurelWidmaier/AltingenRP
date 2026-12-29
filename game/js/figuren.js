@@ -63,11 +63,12 @@ export function person({ hair = '#3a2618', top, apron, hut, krawatte, zopf, helm
     const k = Math.min(1, dt * 8); for (const n in A) { W[n] += (z[n] - W[n]) * k; if (W[n] < .004 && !z[n]) W[n] = 0; A[n].setEffectiveWeight(W[n]); }
     // Schrittfolge aller Gangarten gleich halten, damit beim Übergang nichts rutscht
     const g = W.geh * A.geh.clip.tempo + W.lauf * A.lauf.clip.tempo + W.renn * A.renn.clip.tempo, sum = W.geh + W.lauf + W.renn, takt = sum > .01 ? Math.min(1.9, Math.max(.55, v / (g / sum))) : 1; for (const n of ['geh', 'lauf', 'renn']) A[n].setEffectiveTimeScale(takt);
-    X.update(dt); M.updateMatrixWorld?.(); if (G.neige) dreh('Spine', XA, G.neige);
+    X.update(dt); M.updateMatrixWorld?.(); if (G.neige || G.beugt) dreh('Spine', XA, (G.neige || 0) + (G.beugt || 0));
     if (G.throwT) { const q = Math.sin(G.throwT * Math.PI); dreh('R_UpperArm', XA, -2.5 * q); dreh('R_Forearm', XA, -.5 * q); }
     if (G.halten) { dreh('R_UpperArm', XA, -.75); dreh('R_Forearm', XA, -.75); dreh('L_UpperArm', XA, -1.1); dreh('L_Forearm', XA, -.45); dreh('L_UpperArm', ZA, -.25); }
     if (G.haengt) { dreh('R_UpperArm', XA, -2.7); dreh('L_UpperArm', XA, -2.7); }
     if (G.trinkt != null) { const q = G.trinkt; dreh('R_UpperArm', XA, -.45 - q * .55); dreh('R_Forearm', XA, -.95 - q * 1.15); }
+    if (G.greift) for (const s of ['R', 'L']) if (G.greift[s]) glied(s + '_', 'UpperArm', 'Forearm', 'Hand', ...G.greift[s], 1);
     if (G.lenkt) { for (const s of ['L', 'R']) { dreh(s + '_UpperArm', XA, -.75); dreh(s + '_Forearm', XA, -.55); } }
   };
   return G;

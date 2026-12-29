@@ -5,7 +5,7 @@ const spaet=setInterval;void spaet;const txt=()=>document.getElementById('mtext'
  else if(/^(Steig|Hol den unauff|Schnapp)/.test(t)){await hin(z.pos[0]+1.9,z.pos[1]);G.einaus();T(.2);if(!S.auto){const c=autos.find(a=>Math.hypot(a.position.x-z.pos[0],a.position.z-z.pos[1])<1);S.auto=c;log.push('(F griff nicht)');}}
  else if(/^Fäll/.test(t)){S.auto=null;let B=null;for(const b of W.BAUM.values())if(b.R>1.6&&b.H>12&&Math.hypot(b.x-S.x,b.z-S.z)<70&&!W.gefaellt.has(b.id)&&HO.wald(b.x,b.z)){B=b;break;}if(!B){log.push('kein Baum');break;}S.x=B.x+1.5;S.z=B.z;HO.faellt(B);T(6);}
  else if(/^Lad/.test(t)){const c=autos.find(a=>a.typ==='holzlaster');if(!HO.L.length){log.push('keine Stämme');break;}const l=HO.L[0];c.position.set(l.x+4,W.groundH(l.x+4,l.z),l.z);S.x=l.x+.5;S.z=l.z;S.y=W.groundH(S.x,S.z);T(.2);taste('KeyE');S.x=c.position.x+2;S.z=c.position.z;T(.2);taste('KeyE');}
- else if(/^Bring das Holz/.test(t)){const c=autos.find(a=>a.ladung?.length);S.auto=c;if(c){c.v=0;c.position.set(1290,60,-1960);S.x=1290;S.z=-1960;T(1);if(FA.stern)continue;await hin(...z.pos);c.position.set(S.x,S.y,S.z);S.auto=c;T(.2);taste('KeyE');}}
+ else if(/^Fahr den vollen Laster/.test(t)){const c=autos.find(a=>a.ladung?.length);S.auto=c;if(c){c.v=0;c.position.set(1290,60,-1960);S.x=1290;S.z=-1960;T(1);if(FA.stern)continue;await hin(...z.pos);c.position.set(S.x,S.y,S.z);S.auto=c;T(.2);taste('KeyE');}}
  else if(/^Klettere/.test(t)){await hin(...z.pos);VE.hinein(0);T(.5);}else if(/^Schau dich/.test(t)){S.x=1500;S.z=-2443.6+1;T(.3);S.x=1500;S.z=-2445.2;}
  else if(/^Knack/.test(t)){if(Math.hypot(S.x-z.pos[0],S.z-z.pos[1])>2.8)await hin(z.pos[0]+1.6,z.pos[1]);if(X.passt)taste('KeyE');}
  else if(/Raffke rennt/.test(t)){S.auto=null;S.x=z.pos[0]+.5;S.z=z.pos[1];}

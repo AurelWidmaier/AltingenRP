@@ -1,0 +1,21 @@
+// Wände, Kamera, Bäume und Hecken: node neukern.mjs wand 1 (Häuser), node neukern.mjs wand 2 (Umfahren)
+const WB=W.world.buildings.filter(b=>b.c&&b.g?.[0]?.length>3&&Math.hypot(b.c[0]+126,b.c[1]-150)<330&&!b.innen&&!b.fest&&!HS_(b)),imH=(x,z)=>W.imHaus(x,z);function HS_(b){return G.HS.zone(b.c[0],b.c[1]);}
+const autoN=autos.filter(g=>!g.flug&&[-1,0,1].some(o=>imH(g.position.x+Math.sin(g.rotation.y)*o*1.8,g.position.z+Math.cos(g.rotation.y)*o*1.8)));ok('kein geparktes Auto im Haus',!autoN.length,autoN.map(g=>g.typ+' '+g.position.x.toFixed(0)+','+g.position.z.toFixed(0)).join(' | '));
+await hin(-126,201);const g=autos.find(a=>a.typ==='polizei'),A=[];let drin=0,fahrten=0,fest=0,kam=0,kn=0,durch=0;const cam=()=>{kn++;const c=G.camera.position,b=W.buildingAt(c.x,c.z);if(b&&c.y<b.y1-.05&&!G.HS.zone(S.x,S.z)){kam++;if(A.length<4)A.push([c.x,c.z,S.x,S.z].map(v=>v.toFixed(1))+'');}};
+const setzAuto=(x,z,ry,v)=>{S.auto=g;g.position.set(x,W.groundH(x,z),z);g.rotation.y=ry;S.yaw=ry;g.v=v;g.q=g.w=g.steer=0;S.x=x;S.z=z;S.y=g.position.y;};
+const frei=(x,z,ry)=>[-1,0,1].every(o=>{const p={x:x+Math.sin(ry)*o*1.8,z:z+Math.cos(ry)*o*1.8},q={...p};W.collide(p,1);return !W.buildingAt(q.x,q.z)&&Math.hypot(p.x-q.x,p.z-q.z)<.01;});
+if(TEIL[0]===1){const t0=performance.now();for(const b of WB){if(performance.now()-t0>20000)break;for(let k=0;k<3;k++){const a=(b.c[0]*3+k*2.1)%6.28;let d=6;while(d<32&&!frei(b.c[0]-Math.sin(a)*d,b.c[1]-Math.cos(a)*d,a))d+=1.5;if(d>=32)continue;setzAuto(b.c[0]-Math.sin(a)*d,b.c[1]-Math.cos(a)*d,a,60);fahrten++;for(let i=0;i<16;i++){K.KeyW=true;K.KeyA=i>8&&k===1;K.KeyD=i>8&&k===2;tick(.05);cam();if([-1,0,1].some(o=>imH(g.position.x+Math.sin(g.rotation.y)*o*1.8,g.position.z+Math.cos(g.rotation.y)*o*1.8))){drin++;break;}}K.KeyW=K.KeyA=K.KeyD=false;}}
+ok('mit 216 km/h nie im Haus',!drin&&fahrten>60,fahrten+' Fahrten, '+drin+' drin');
+{const b=WB[3];setzAuto(b.c[0],b.c[1],1,0);tick(.05);tick(.05);const x=g.position.x,z=g.position.z;ok('steckendes Auto kommt frei',!imH(x,z));const v=[x,z];let w=0;for(const t of ['KeyW','KeyS']){K[t]=true;T(2);K[t]=false;w=Math.max(w,Math.hypot(g.position.x-v[0],g.position.z-v[1]));}ok('und fährt wieder',w>1.5,w.toFixed(1)+' m');}
+S.auto=null;G.S.ego=false;let fuss=0;const t1=performance.now();for(const b of WB){if(performance.now()-t1>9000)break;const [x,z]=W.freeNear(...b.c,.4);S.x=x;S.z=z;S.y=W.groundH(x,z);S.vy=0;const a=Math.atan2(b.c[0]-x,b.c[1]-z);S.yaw=a;K.KeyW=K.ShiftLeft=true;for(let i=0;i<8;i++)tick(.05);K.KeyW=K.ShiftLeft=false;if(imH(S.x,S.z))fuss++;for(let k=0;k<12;k++){S.yaw=a+k*.52;tick(.05);cam();}}
+ok('zu Fuß nie im Haus',!fuss,fuss);ok('Kamera nie im Haus',!kam,kam+' von '+kn+' '+A.join(' | '));
+{const b=WB[5];S.x=b.c[0];S.z=b.c[1];S.y=W.groundH(S.x,S.z);tick(.05);ok('Figur kommt aus der Wand',!imH(S.x,S.z));}
+}
+// Bäume und Hecken
+if(TEIL[0]===2){const anlauf=(x,z,m,v)=>{for(let k=0;k<24;k++){const a=k*.262,X=x-Math.sin(a)*m,Z=z-Math.cos(a)*m;let gut=true;for(let d=0;d<m-3.4&&gut;d+=.7)gut=frei(X+Math.sin(a)*d,Z+Math.cos(a)*d,a);if(gut&&W.drin(X,Z)){setzAuto(X,Z,a,v);return true;}}return false;};
+const BB=[...W.BAUM.values()].filter(b=>b.seg&&!b.seg[4]&&b.H>7&&b.H<14&&Math.hypot(b.x+126,b.z-150)<420);let B=null;const suche=v=>B=BB.find(b=>!W.gefaellt.has(b.id)&&anlauf(b.x,b.z,9,v));
+suche(4);K.KeyW=false;T(1.5);ok('langsam: Baum hält',!!B&&!W.gefaellt.has(B.id),B&&B.H.toFixed(1)+' m, v '+g.v.toFixed(1));
+suche(30);const x0=g.position.x,z0=g.position.z;T(.7);ok('schnell: Baum fällt',W.gefaellt.has(B.id)&&g.v>5,B.H.toFixed(1)+' m, danach '+g.v.toFixed(1)+' m/s');ok('fährt durch',Math.hypot(g.position.x-x0,g.position.z-z0)>9,Math.hypot(g.position.x-x0,g.position.z-z0).toFixed(1));g.v=0;T(4);ok('Baum liegt',HO.L.length>0,HO.L.length+' Stämme');
+S.auto=null;const HE=[];for(let x=-420;x<180;x+=3)for(let z=-150;z<450;z+=3){const p={x,z};W.collide(p,1.5);if(Math.hypot(p.x-x,p.z-z)>.05)HE.push([x,z]);}
+let hoch=null,langs=null;const hecken=(v)=>{for(const [x,z] of HE){const w=W.heckeBei?.(x,z);if(w&&!w.weg&&anlauf(w.x,w.z,9,v))return w;}return null;};
+langs=hecken(3.5);T(1.5);ok('langsam: hohe Hecke hält',langs&&!langs.weg,langs&&langs.h);hoch=hecken(25);for(let i=0;i<30&&!hoch?.weg;i++)tick(1/30);ok('schnell: hohe Hecke bricht',hoch?.weg&&g.v>5,hoch&&hoch.h.toFixed(1)+' m, danach '+g.v.toFixed(1));S.auto=null;}

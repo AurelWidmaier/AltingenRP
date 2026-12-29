@@ -18,12 +18,12 @@ export function zaeune({ T, terrainH, addSeg, kachel, fest, blatt, canvasTex, rn
   const kaputt = new Set(), bau = (liste, ziel, ohneSeg) => {
     const L = { latten: [], pf: [], matte: [], draht: [], mauer: [], putz: [], kappe: [], stab: [], sicht: [], kern: [] };
     for (const [art, x0, z0, x1, z1, h] of liste) {
-      const l = Math.hypot(x1 - x0, z1 - z0), n = Math.max(1, Math.round(l / 2)), f0 = hash(x0 / 9, z0 / 9), c = art === 'hecke' ? 0 : FARBEN[art][f0 * FARBEN[art].length | 0], nx = -(z1 - z0) / l, nz = (x1 - x0) / l, hoch = art === 'hecke' && h > 1.5 || art === 'sicht', fest_ = hoch || art === 'mauer'; if (!ohneSeg && fest_) addSeg([x0, z0], [x1, z1], hoch ? 0 : 1);
+      const l = Math.hypot(x1 - x0, z1 - z0), n = Math.max(1, Math.round(l / 2)), f0 = hash(x0 / 9, z0 / 9), c = art === 'hecke' ? 0 : FARBEN[art][f0 * FARBEN[art].length | 0], nx = -(z1 - z0) / l, nz = (x1 - x0) / l, hoch = art === 'hecke' && h > 1.5 || art === 'sicht', fest_ = art === 'mauer'; if (!ohneSeg && fest_) addSeg([x0, z0], [x1, z1], 1);
       for (let i = 0; i < n; i++) {
-        const a = [x0 + (x1 - x0) * i / n, z0 + (z1 - z0) * i / n], b = [x0 + (x1 - x0) * (i + 1) / n, z0 + (z1 - z0) * (i + 1) / n], ya = terrainH(...a), yb = terrainH(...b), mx = (a[0] + b[0]) / 2, mz = (a[1] + b[1]) / 2; if (buildingAt(mx, mz)) continue; let teile = null; if (!fest_) { const k = Math.round(mx * 10) + ':' + Math.round(mz * 10); if (kaputt.has(k)) continue; teile = []; let f = felder.get(k); if (f) f.teile = teile; else felder.set(k, f = { teile, k, art, x: mx, z: mz, h }); if (!ohneSeg) addSeg(a, b, 1, f); }
+        const a = [x0 + (x1 - x0) * i / n, z0 + (z1 - z0) * i / n], b = [x0 + (x1 - x0) * (i + 1) / n, z0 + (z1 - z0) * (i + 1) / n], ya = terrainH(...a), yb = terrainH(...b), mx = (a[0] + b[0]) / 2, mz = (a[1] + b[1]) / 2; if (buildingAt(mx, mz)) continue; let teile = null; if (!fest_) { const k = Math.round(mx * 10) + ':' + Math.round(mz * 10); if (kaputt.has(k)) continue; teile = []; let f = felder.get(k); if (f) f.teile = teile; else felder.set(k, f = { teile, k, art, x: mx, z: mz, h }); if (!ohneSeg) addSeg(a, b, hoch ? 0 : 1, f); }
         const M = (hh, t = 1) => new THREE.Matrix4().makeBasis(V(b[0] - a[0], yb - ya, b[1] - a[1]), V(0, hh, 0), V(nx * t, 0, nz * t)).setPosition(mx, (ya + yb) / 2, mz);
         if (art === 'hecke') { const v = hash(a[0], a[1]); L.kern.push([M(h * (.95 + v * .08), .75 + Math.min(.6, h * .22)), col.setHSL(.25 + f0 * .06, .32, .36 + f0 * .14 + v * .04).getHex(), teile]); }
-        else if (art === 'latten') L.latten.push([M(h), c, teile]); else if (art === 'sicht') L.sicht.push([M(h), c]);
+        else if (art === 'latten') L.latten.push([M(h), c, teile]); else if (art === 'sicht') L.sicht.push([M(h), c, teile]);
         else if (art === 'mauer') { const e = M(h); (f0 > .5 ? L.mauer : L.putz).push([e, c]); L.kappe.push([e, 0xc9c5bb]); if (f0 < .3) L.stab.push([M(h), 0x33383a]); }
         else { L.pf.push([M(h), c, teile]); L[art].push([M(h), c, teile]); }
       }

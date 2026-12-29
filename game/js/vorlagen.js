@@ -3,14 +3,14 @@
 import * as THREE from 'three';
 const V = (x, y, z) => new THREE.Vector3(x, y, z), UP = V(0, 1, 0);
 
-export function vorlagen({ scene, rng, groundH, addSeg, platte, world, gib, text, kiste, wand, block, stange, kugel, haus, flaeche }) {
+export function vorlagen({ als, scene, rng, groundH, addSeg, platte, world, gib, text, kiste, wand, block, stange, kugel, haus, flaeche }) {
   const stell = (x, y, z, ry, w, h, d, mat, c) => gib(kiste(w, h, d), new THREE.Matrix4().compose(V(x, y, z), new THREE.Quaternion().setFromAxisAngle(UP, ry), V(1, 1, 1)), mat, c);
   // Belag, der dem Boden folgt: Viereck a-b-c-d in nu × nv Felder geteilt
   const belag = (a, b, c, d, nu, nv, mat, col, lift = .03) => { const g = new THREE.BufferGeometry(), p = [], ix = []; for (let j = 0; j <= nv; j++) for (let i = 0; i <= nu; i++) { const s = i / nu, t = j / nv, x = (a[0] * (1 - s) + b[0] * s) * (1 - t) + (d[0] * (1 - s) + c[0] * s) * t, z = (a[1] * (1 - s) + b[1] * s) * (1 - t) + (d[1] * (1 - s) + c[1] * s) * t; p.push(x, groundH(x, z) + lift, z); if (i < nu && j < nv) { const k = j * (nu + 1) + i; ix.push(k, k + 1, k + nu + 2, k, k + nu + 2, k + nu + 1); } } g.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); g.setIndex(ix); g.computeVertexNormals(); if (g.attributes.normal.getY(0) < 0) { ix.reverse(); g.setIndex(ix); g.computeVertexNormals(); } gib(g, new THREE.Matrix4(), mat, col); };
   // Mauerzug entlang von Punkten: Oberkante oben(i), Unterkante unter dem Boden
   const mauer = (P, oben, dicke, mat, c, deckel) => { for (let i = 1; i < P.length; i++) { const a = P[i - 1], b = P[i], L = Math.hypot(b[0] - a[0], b[1] - a[1]), m = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2], ry = Math.atan2(-(b[1] - a[1]), b[0] - a[0]), y = oben(m), u = Math.min(groundH(...a), groundH(...b)) - 1.4; stell(m[0], (y + u) / 2, m[1], ry, L + .06, y - u, dicke, mat, c); if (deckel) stell(m[0], y + .05, m[1], ry, L + .1, .1, dicke + .12, 'putz', deckel); addSeg(a, b); } };
   const busch = (x, z, r, c, y = groundH(x, z)) => gib(new THREE.IcosahedronGeometry(r, 1), new THREE.Matrix4().makeScale(1, .8, 1).setPosition(x, y + r * .55, z), 'hecke', c);
-  const tanne = (x, z, h) => { const y = groundH(x, z); stange(V(x, y - .3, z), V(x, y + h * .3, z), .16, 'bretter', 0x5b4635); for (let i = 0; i < 5; i++) gib(new THREE.ConeGeometry(h * (.24 - i * .038), h * .32, 9), new THREE.Matrix4().makeTranslation(x, y + h * (.26 + i * .16), z), 'hecke', 0x2f5a35); addSeg([x - .15, z], [x + .15, z]); };
+  const tanne = (x, z, h) => { const y = groundH(x, z); als({ art: 'hecke', x, z, h }, () => { stange(V(x, y - .3, z), V(x, y + h * .3, z), .16, 'bretter', 0x5b4635); for (let i = 0; i < 5; i++) gib(new THREE.ConeGeometry(h * (.24 - i * .038), h * .32, 9), new THREE.Matrix4().makeTranslation(x, y + h * (.26 + i * .16), z), 'hecke', 0x2f5a35); addSeg([x - .15, z], [x + .15, z]); }); };
 
   // ---------- Rettungszentrum: helle Holzschalung, Glasfront, Halle mit Falttoren ----------
   {

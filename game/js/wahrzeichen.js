@@ -6,7 +6,9 @@ import { orte } from './orte.js';
 import { vorlagen } from './vorlagen.js';
 const V = (x, y, z) => new THREE.Vector3(x, y, z), UP = V(0, 1, 0);
 
-export function wahrzeichen({ scene, T, canvasTex, rng, groundH, buildingAt, addSeg, platte, world }) {
+export function wahrzeichen({ scene, T, canvasTex, rng, groundH, buildingAt, addSeg: segNeu, platte, world }) {
+  // Umfahrbare Stücke (Hecken, Sträucher, Tannen): alles, was in als() gebaut wird, verschwindet zusammen mit seiner Kollision
+  let stueck = null; const als = (f, fn) => { stueck = { teile: [], netz: [], ...f }; stueck.k = 'o' + f.x + ':' + f.z; fn(); stueck = null; }, addSeg = (...a) => { const s = segNeu(...a); if (stueck) s[5] = stueck; return s; };
   // ---------- Werkzeuge ----------
   T.klinker = canvasTex(512, (g, s) => { const r = rng(91); g.fillStyle = '#b9b6b0'; g.fillRect(0, 0, s, s); const h = s / 24; for (let y = 0; y < 24; y++) { let x = -r() * 60; while (x < s) { const w = 46 + r() * 46, v = 196 + r() * 52 | 0; g.fillStyle = `rgb(${v},${v - 3},${v - 9})`; g.fillRect(x + 1, y * h + 1.5, w - 2, h - 3); x += w; } } });
   T.rippen = canvasTex(256, (g, s) => { for (let i = 0; i < 16; i++) { const q = g.createLinearGradient(i * 16, 0, i * 16 + 16, 0); q.addColorStop(0, '#9a9a9a'); q.addColorStop(.25, '#ffffff'); q.addColorStop(.8, '#efefef'); q.addColorStop(1, '#8a8a8a'); g.fillStyle = q; g.fillRect(i * 16, 0, 16, s); } });
@@ -28,7 +30,7 @@ export function wahrzeichen({ scene, T, canvasTex, rng, groundH, buildingAt, add
     const g = geo.index ? geo.toNonIndexed() : geo.clone(), p = g.attributes.position, n = g.attributes.normal, k = MAT[mat].s, uv = new Float32Array(p.count * 2), cc = new Float32Array(p.count * 3); col.set(c);
     for (let i = 0; i < p.count; i++) { const ax = Math.abs(n.getX(i)), ay = Math.abs(n.getY(i)), az = Math.abs(n.getZ(i)); uv.set(ay > ax && ay > az ? [p.getX(i) * k, p.getZ(i) * k] : ax > az ? [p.getZ(i) * k, p.getY(i) * k] : [p.getX(i) * k, p.getY(i) * k], i * 2); cc.set([col.r, col.g, col.b], i * 3); }
     for (const a of Object.keys(g.attributes)) if (!['position', 'normal'].includes(a)) g.deleteAttribute(a);
-    g.setAttribute('uv', new THREE.BufferAttribute(uv, 2)); g.setAttribute('color', new THREE.BufferAttribute(cc, 3)); g.applyMatrix4(mtx); (sack[mat] ||= []).push(g);
+    g.setAttribute('uv', new THREE.BufferAttribute(uv, 2)); g.setAttribute('color', new THREE.BufferAttribute(cc, 3)); g.applyMatrix4(mtx); g.stueck = stueck; (sack[mat] ||= []).push(g);
   };
   const text = (t, w, h, fg, { bg, font = 'bold 200px Arial', px = 1024 } = {}) => { const c = document.createElement('canvas'); c.width = px; c.height = Math.max(8, Math.round(px * h / w)); const g = c.getContext('2d'); if (bg) { g.fillStyle = bg; g.fillRect(0, 0, px, c.height); } g.fillStyle = fg; g.font = font.replace(/\d+px/, Math.round(c.height * .82) + 'px'); g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(t, px / 2, c.height * .54, px * .98); const x = new THREE.CanvasTexture(c); x.colorSpace = THREE.SRGBColorSpace; x.anisotropy = 8; return new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshStandardMaterial({ map: x, roughness: .6, transparent: !bg, alphaTest: bg ? 0 : .3 })); };
   const kiste = (w, h, d) => new THREE.BoxGeometry(w, h, d);
@@ -180,9 +182,9 @@ export function wahrzeichen({ scene, T, canvasTex, rng, groundH, buildingAt, add
     const r = rng(8); for (let i = 0; i < 12; i++) { const v = E.pos(-.2 + i * .48, 0, 1.4 + r() * 1.2); gib(new THREE.IcosahedronGeometry(.3 + r() * .4, 1), new THREE.Matrix4().makeTranslation(v.x, groundH(v.x, v.z) + .25, v.z), 'putz', [0x3f5a2e, 0x5a7436, 0x8b3f63][i % 3]); }
   }
 
-  orte({ scene, rng, groundH, buildingAt, addSeg, world, gib, text, kiste, wand, block, stange, kugel, haus, aussen, flaeche });
-  vorlagen({ scene, rng, groundH, addSeg, platte, world, gib, text, kiste, wand, block, stange, kugel, haus, flaeche });
+  orte({ als, scene, rng, groundH, buildingAt, addSeg, world, gib, text, kiste, wand, block, stange, kugel, haus, aussen, flaeche });
+  vorlagen({ als, scene, rng, groundH, addSeg, platte, world, gib, text, kiste, wand, block, stange, kugel, haus, flaeche });
 
-  for (const k in sack) { const m = new THREE.Mesh(mergeGeometries(sack[k]), MAT[k].m); m.castShadow = m.receiveShadow = true; scene.add(m); }
+  for (const k in sack) { const m = new THREE.Mesh(mergeGeometries(sack[k]), MAT[k].m); m.castShadow = m.receiveShadow = true; scene.add(m); let ab = 0; for (const g of sack[k]) { const n = g.attributes.position.count; g.stueck?.netz.push([m, ab, n]); ab += n; } }
 }
 export const EIGENBAU = new Set(['Schulstraße 14', 'Schwedenstraße 52', 'Römerstraße 1', 'Römerstraße 21', 'Talstraße 19', 'Hartstraße 41']);

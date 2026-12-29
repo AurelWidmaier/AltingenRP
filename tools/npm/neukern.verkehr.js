@@ -1,0 +1,2 @@
+// Autos auf allen Straßen: Kayh viele, Schönbuch wenige
+const V=G.VK;ok('VK',!!V);for(const[n,x,z,min,max]of[['Altingen',-128,210,6,99],['Kayh',1330,-1900,6,99],['Schönbuch',2700,-2600,1,6]]){await hin(x,z);let m=0,s=0,w=0,b=0;for(let i=0;i<40;i++){T(.5);const A=V.netz.filter(g=>g.e);m+=A.length;b=Math.max(b,A.length);s+=A.filter(g=>g.v>1).length;w+=A.filter(g=>W.imHaus(g.position.x,g.position.z)).length;}m/=40;ok(n,b>=min&&b<=max,'Schnitt '+m.toFixed(1)+', höchstens '+b+', fahrend '+(s/40).toFixed(1));ok('  keins im Haus',w===0,w);}
