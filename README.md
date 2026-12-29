@@ -24,6 +24,20 @@ cd programm; npm install; npm run bauen
 
 Danach `programm/fertig/Altingen-win32-x64/Altingen.exe` starten. F11 schaltet Vollbild. Zum Weitergeben entsteht daneben `Altingen-Windows.zip`: entpacken, `Altingen.exe` starten, Node.js braucht es dort nicht. Beim Start sieht das Programm auf GitHub (Zweig `main`) nach einer neuen Version und lädt nur geänderte Spieldateien. Ohne Internet startet der vorhandene Stand. Änderungen am Programm selbst (Ordner `programm`) brauchen eine neue ZIP. Spielstände aus dem Browser werden nicht übernommen.
 
+## Dein Imperium
+
+Du startest mit 20 € und Opas Axt und baust dir ein Imperium auf. Die alten Rollen gibt es weiter im Menü unter „Als jemand anderes spielen“ und als Gelegenheitsjobs im Handy.
+
+- **Geschichte:** sieben Kapitel von „Opas Axt“ bis „Raffkes letzte Fahrt“, danach wechselnde Coups. Mit Verfolgungen, Schleichen, Tresorknacken und Rennen.
+- **Geschäfte:** acht Stück vom Brezel-Foodtruck bis zur Gipswerk-Arena. Kaufen, ausbauen, beliefern, Kasse leeren und gegen Raffkes Leute verteidigen.
+- **Holz:** im Schönbuch Bäume fällen (E halten), Stämme auf den Holzlaster laden, im Sägewerk Kayh verkaufen.
+- **Verstecke:** der Raubritterstollen mit sechs Eingängen, Hauptquartier, Kristallgrotte und Draisine nach St. Magnus, dazu 30 Schmugglerkisten.
+- **Sterne:** Wer Unsinn macht, wird gesucht. Sieht dich keiner mehr, sucht die Polizei im blinkenden Kreis um die letzte Sichtung; die hellen Kegel auf der Karte sind ihr Blickfeld. Raus aus dem Kreis, Auto wechseln, ins Gebüsch oder in einen Geheimgang. Ab drei Sternen kommt ein Hubschrauber, der im Wald nichts sieht.
+- **Fliegen:** Propellermaschine, Doppeldecker und Hubschrauber am Flugplatz Poltringen (EDSP), ein zweiter Hubschrauber kommt per Handy. W/S Gas, A/D Kurve, Leertaste steigen, Umschalt sinken, F in der Luft: Fallschirm.
+- **Goldener Propeller:** Jochen und seine Braschkis vergeben am Stammtisch Rundflug und Bierflug.
+
+Code: `kern.js` verbindet `wege.js` (Navi), `fahndung.js`, `holz.js`, `imperium.js`, `verstecke.js`, `geschichte.js` und `flugplatz.js`; geflogen wird in `flug.js`, Modelle in `flugmodelle.js`. Karte: `tools/kayh.py`, `tools/edsp.py`, `tools/netz.py`. Prüfen: `node neukern.mjs holz|stollen|biz|jagd|kreis|flug|gig` und `node neukern.mjs story <Kapitel 0 bis 9>` in `tools/npm` (Server auf 8431).
+
 ## Grafik
 
 Spiegelungen, Lichtstrahlen, Leuchten, gestreute Halme und Blumen sowie die Farbstimmung lassen sich im Menü unter Einstellungen einzeln schalten. Spiegelungen kosten am meisten Leistung.

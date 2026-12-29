@@ -1,6 +1,7 @@
 {
   "schwellen": [0, 100, 250, 480, 800, 1200],
   "raenge": {
+    "chef": ["Habenichts", "Tagelöhner", "Existenzgründer", "Unternehmer", "Magnat", "Dorfkönig"],
     "opa": ["Sonntagsfahrer", "Gemütlicher", "Vielfahrer", "Dorfchauffeur", "Stammtischchef", "Ehrenbürger"],
     "baeckerin": ["Aushilfe", "Azubine", "Gesellin", "Verkaufsleiterin", "Meisterin", "Chefin"],
     "volksbank": ["Azubi", "Berater", "Filialberater", "Teamleiter", "Filialleiter", "Vorstand"],
@@ -51,6 +52,15 @@
     {"id": "spuernase", "name": "Spürnase", "info": "Entdecke zehn versteckte Dinge", "stat": "entdeckt", "ab": 10},
     {"id": "nett", "name": "Gute Seele", "info": "Hilf fünfmal jemandem auf der Straße", "stat": "geholfen", "ab": 5},
     {"id": "backen", "name": "Goldbraun", "info": "Back zehn Bleche", "stat": "gebacken", "ab": 10},
-    {"id": "leihen", "name": "Nur geliehen", "info": "Nimm zehn Fahrzeuge aus dem Verkehr", "stat": "genommen", "ab": 10}
+    {"id": "leihen", "name": "Nur geliehen", "info": "Nimm zehn Fahrzeuge aus dem Verkehr", "stat": "genommen", "ab": 10},
+    {"id": "holz1", "name": "Baum fällt!", "info": "Fäll zehn Bäume", "stat": "baeume", "ab": 10},
+    {"id": "holz2", "name": "Holzbaron", "info": "Verkauf 200 Stämme", "stat": "holz", "ab": 200},
+    {"id": "firma1", "name": "Existenzgründung", "info": "Kauf dein erstes Geschäft", "stat": "geschaefte", "ab": 1},
+    {"id": "firma8", "name": "Imperium", "info": "Besitz alle acht Geschäfte", "stat": "geschaefte", "ab": 8},
+    {"id": "liefer", "name": "Läuft wie geschmiert", "info": "Bring zehn Lieferungen ans Ziel", "stat": "lieferungen", "ab": 10},
+    {"id": "wehr", "name": "Nicht mit mir", "info": "Vertreib Raffkes Leute fünfmal", "stat": "verteidigt", "ab": 5},
+    {"id": "gaenge", "name": "Maulwurf", "info": "Finde alle sechs Geheimgänge im Schönbuch", "stat": "gaenge", "ab": 6},
+    {"id": "kisten", "name": "Schmugglerkönig", "info": "Öffne alle 30 Schmugglerkisten", "stat": "kisten", "ab": 30},
+    {"id": "coup", "name": "Meisterdieb", "info": "Zieh fünf Coups durch", "stat": "coups", "ab": 5}, {"id": "flug1", "name": "Abgehoben", "info": "Lande zehnmal nach einem Flug", "stat": "fluege", "ab": 10}, {"id": "ringe", "name": "Lord der Ringe", "info": "Schaff Jochens Rundflug dreimal", "stat": "ringflug", "ab": 3}, {"id": "bier", "name": "Luftbrücke", "info": "Rette den Stammtisch dreimal mit Weizen", "stat": "bierflug", "ab": 3}, {"id": "sprung", "name": "Freier Fall", "info": "Spring fünfmal mit dem Fallschirm ab", "stat": "fallschirm", "ab": 5}
   ]
 }

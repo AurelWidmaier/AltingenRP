@@ -1,0 +1,8 @@
+await hin(-126,203);const t=n=>document.getElementById(n).textContent;
+let a=performance.now();for(let i=0;i<600;i++)SP.tick(1/60);ok('Kern kostet wenig',(performance.now()-a)/600<1.2,((performance.now()-a)/600).toFixed(2)+' ms je Bild');
+taste('KeyP');ok('Handy auf',IM.offen);taste('Digit5');const hd=document.querySelector('.handy').innerText.replace(/\n/g,' | ');ok('Jobliste',/€/.test(hd),hd.slice(0,220));const p0=[S.x,S.z];taste('Digit1');T(.3);ok('Job läuft',!!G.state().mission,G.state().mission+' '+t('role'));ok('nicht versetzt',Math.hypot(S.x-p0[0],S.z-p0[1])<3);ok('Handy zu',!IM.offen);
+G.abbrechen();T(.3);ok('danach wieder Chef',SP.aktiv()&&t('mtitle')==='Opas Axt',t('role')+' / '+t('mtitle'));
+const pf=JSON.parse(await(await fetch('data/missions.json')).text());const M=(pf.missionen||pf).find(m=>m.id==='pfand');const g0=S.geld;G.gig(M);T(.2);let n=0;while(G.state().mission&&n++<60){G.advance();T(.1);}ok('Lohn fünffach',S.geld-g0>=M.belohnung*5-1,(S.geld-g0)+' € bei Grundlohn '+M.belohnung);if(G.ergebnis)G.schliesse?.();T(.3);ok('nach Abschluss Chef',SP.aktiv()&&!G.state().mission);
+S.geld=5000;IM.Z.b.brezel={stufe:1,kasse:77,lager:.5};IM.Z.kap=3;T(5);KA.sichern();const st=JSON.parse(localStorage.getItem('altingen.stand'));ok('gespeichert',st.imp?.kap===3&&st.imp.b.brezel.stufe===1&&!!st.imp.pos,JSON.stringify(st.imp).slice(0,160));
+for(const r of G.RO.slice(1)){G.rolleSetzen(r);T(.4);ok('Rolle '+r.id,!SP.aktiv()&&!!G.target(),t('mtitle'));}G.rolleSetzen(G.RO[0]);T(.3);ok('zurück zum Chef',SP.aktiv());
+KA.neu();T(.5);ok('neues Spiel leer',Object.keys(IM.Z.b).length===0&&IM.Z.kap===0,JSON.stringify(IM.Z).slice(0,120));

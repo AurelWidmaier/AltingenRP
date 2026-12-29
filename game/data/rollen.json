@@ -1,4 +1,5 @@
 [
+  { "id": "chef", "name": "Du", "info": "Bau dir dein Imperium auf.", "start": "dorfplatz", "look": { "wer": "Male_Adult_12" } },
   { "id": "opa", "name": "Opa", "info": "Cruist im 45er durchs Dorf.", "start": "dorfplatz", "auto": "45er", "look": { "top": "#7d8a5c", "legs": "#6b5b45", "hair": "#e8e6e0", "hut": "schieber" } },
   { "id": "baeckerin", "name": "Bäckerfrau", "info": "Verkauft Brezeln bei Gehr.", "start": "baecker", "look": { "top": "#f0ede6", "legs": "#4a4a55", "hair": "#7a4a26", "apron": true, "zopf": true } },
   { "id": "volksbank", "name": "Volksbank", "info": "Wasserschlacht gegen die Kreissparkasse.", "start": "volksbank", "look": { "top": "#1f4f9c", "legs": "#23262e", "hair": "#3a2618", "krawatte": "#ff7a1a" } },

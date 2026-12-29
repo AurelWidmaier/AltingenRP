@@ -6,11 +6,12 @@ from PIL import Image,ImageDraw
 from scipy import ndimage as ni
 sys.path.insert(0,'tools');from geo import *
 Image.MAX_IMAGE_PIXELS=None
-OUT='game/data/strecke';BASE=373.;X0,X1,Z0,Z1=-5200,5400,-4700,1500  # lokales System
+OUT='game/data/strecke';BASE=373.;X0,X1,Z0,Z1=-5200,5400,-4700,2300  # lokales System
 EE,NN=OE+X0,ON-Z1;W,H=X1-X0,Z1-Z0
 MAIN=(-440,980,-460,460);K=[tuple(t) for t in json.load(open('geodata/kacheln.json'))]
 im=lambda x,z:MAIN[0]<=x<=MAIN[1] and MAIN[2]<=z<=MAIN[3]
 KA=[t for t in K if not(MAIN[0]<=t[0]*500 and t[0]*500+500<=MAIN[1] and MAIN[2]<=t[1]*500 and t[1]*500+500<=MAIN[3])];KS=set(KA)
+WALD={tuple(t) for t in K}-{tuple(t) for t in json.load(open('geodata/kacheln_vor_kayh.json'))}
 kach=lambda x,z:(math.floor(x/500),math.floor(z/500))
 L2=lambda lat,lon:(lambda u:(u[0]-OE,ON-u[1]))(utm(lat,lon))
 t0=time.time();sag=lambda *a:print(f'{time.time()-t0:5.0f}s',*a,flush=True)
@@ -124,7 +125,7 @@ def main():
     m=den>1e-9;D[m]=D[m]*(1-best[m])+num[m]/den[m]*best[m];del num,den,best;sag('Straßen',len(roads))
     # ---- Häuser
     F=[f for f in glob.glob('geodata/lgl/LoD2_*/**/LoD2_32_*_1_BW.gml',recursive=True)];F={os.path.basename(f):f for f in F}.values();voll,fern=[],[]
-    with cf.ProcessPoolExecutor(6) as p:
+    with cf.ProcessPoolExecutor(4) as p:
         for a,b in p.map(lod2,sorted(F,key=os.path.getsize,reverse=True)):voll+=a;fern+=b
     sag('Häuser',len(voll),'fern',len(fern))
     haus=Image.new('L',(W,H),0);dr=ImageDraw.Draw(haus);w0=json.load(open('game/data/world.json',encoding='utf8'))
@@ -185,8 +186,9 @@ def main():
     for i in order:
         x,z,h=float(X[i]),float(Z[i]),float(hh[i]);t=ziel(x,z)
         if t!='main' and t not in KS or h>38:continue
-        R=min(4.6,max(1.1,h*.27));k=(int(x//6),int(z//6))
-        if any((x-a)**2+(z-c)**2<(.62*(R+q))**2 for di in(-1,0,1) for dj in(-1,0,1) for a,c,q in occ[(k[0]+di,k[1]+dj)]):continue
+        R=min(4.6,max(1.1,h*.27));k=(int(x//6),int(z//6));eng=.62
+        if t in WALD and h>12:R=min(5.6,h*.24);eng=.8 # Hochwald: weniger, dafür größere Bäume
+        if any((x-a)**2+(z-c)**2<(eng*(R+q))**2 for di in((-2,-1,0,1,2) if eng>.7 else(-1,0,1)) for dj in((-2,-1,0,1,2) if eng>.7 else(-1,0,1)) for a,c,q in occ[(k[0]+di,k[1]+dj)]):continue
         if aufs(x,z) or aufg(x,z):continue
         gg,l=gruen(x,z)
         if gg<.03:continue

@@ -3,6 +3,7 @@ import { traktor } from './tiere.js';
 import { loeschfahrzeug } from './feuerwehr.js';
 import * as THREE from 'three';
 import { WAGEN, wagenBauen } from './wagen.js';
+import { flugmodell } from './flugmodelle.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { clone as cloneSkin } from 'three/addons/utils/SkeletonUtils.js';
@@ -48,7 +49,7 @@ export function person({ hair = '#3a2618', top, apron, hut, krawatte, zopf, helm
   if (hut === 'maske') { mk(new THREE.SphereGeometry(.112, 20, 12, 0, 6.3, 0, 1.5), mat('#1b1b1d'), 0, .108, .006, kopf).scale.set(.92, 1.05, 1.1); mk(B(.15, .035, .03), mat('#111111'), 0, .085, .092, kopf); }
   const X = new THREE.AnimationMixer(M), akt = n => { const c = kind(wer, BEW[w + n] || BEW['m' + n]), a = X.clipAction(c); a.play(); a.setEffectiveWeight(0); a.clip = c; return a; }, A = { steh: akt('_idle_neutral_01'), geh: akt('_walk_neutral'), lauf: akt('_run_neutral'), renn: akt('_run_fast_01'), sitz: akt('_sit_chair_idle_neutral_01'), red: akt('_gestic_talk_neutral_01'), wink: akt('_wave_01'), tel: akt('_cell_phone_talk_01') }, W = {}; for (const k in A) { W[k] = k === 'steh' ? 1 : 0; A[k].time = Math.random() * A[k].clip.duration; } A.steh.setEffectiveWeight(1);
   const dreh = (k, achse, a) => { const b = K['Bip01_' + k]; if (!b) return; b.parent.getWorldQuaternion(QA); G.getWorldQuaternion(QG); QA.premultiply(QG.invert()); QB.setFromAxisAngle(achse, a); b.quaternion.premultiply(QA.clone().invert().multiply(QB).multiply(QA)); };
-  let ruhe = Math.random(); G.throwT = 0; G.sit = false; G.halten = false; G.art = null; G.neige = 0; G.kopf = kopf;
+  let ruhe = Math.random(); G.throwT = 0; G.sit = false; G.halten = false; G.art = null; G.neige = 0; G.kopf = kopf; G.hand = K.Bip01_R_Hand;
   const umw = G.updateMatrixWorld; G.updateMatrixWorld = function (f) { this.updateMatrix(); this.parent ? this.matrixWorld.multiplyMatrices(this.parent.matrixWorld, this.matrix) : this.matrixWorld.copy(this.matrix); const e = this.matrixWorld.elements, d = (e[12] - SICHT.x) ** 2 + (e[14] - SICHT.z) ** 2; H.visible = d < 19600 || d > 4e8; if (H.visible) umw.call(this, true); };
   // Arme und Beine an Lenker und Pedale: zwei Gelenke in der Seitenebene
   const QP = new THREE.Vector3(), ort = b => G.worldToLocal(b.getWorldPosition(QP)).clone(), glied = (s, a, b, c, ty, tz, knie) => { const A_ = K['Bip01_' + s + a], B_ = K['Bip01_' + s + b], C_ = K['Bip01_' + s + c]; if (!A_ || !B_ || !C_) return; const p = ort(A_), q = ort(B_), r = ort(C_), l1 = Math.hypot(q.y - p.y, q.z - p.z) || .01, dx = Math.abs(q.x - p.x), L1 = Math.hypot(l1, dx * .5), L2 = q.distanceTo(r), dy = ty - p.y, dz = tz - p.z, d = Math.min(L1 + L2 - .004, Math.max(.12, Math.hypot(dy, dz))), w = Math.acos(Math.max(-1, Math.min(1, (L1 * L1 + d * d - L2 * L2) / (2 * L1 * d)))), z1 = Math.atan2(dz, dy) + knie * w; dreh(s + a, XA, z1 - Math.atan2(q.z - p.z, q.y - p.y)); const q2 = ort(B_), r2 = ort(C_); dreh(s + b, XA, Math.atan2(tz - q2.z, ty - q2.y) - Math.atan2(r2.z - q2.z, r2.y - q2.y)); };
@@ -65,6 +66,8 @@ export function person({ hair = '#3a2618', top, apron, hut, krawatte, zopf, helm
     X.update(dt); M.updateMatrixWorld?.(); if (G.neige) dreh('Spine', XA, G.neige);
     if (G.throwT) { const q = Math.sin(G.throwT * Math.PI); dreh('R_UpperArm', XA, -2.5 * q); dreh('R_Forearm', XA, -.5 * q); }
     if (G.halten) { dreh('R_UpperArm', XA, -.75); dreh('R_Forearm', XA, -.75); dreh('L_UpperArm', XA, -1.1); dreh('L_Forearm', XA, -.45); dreh('L_UpperArm', ZA, -.25); }
+    if (G.haengt) { dreh('R_UpperArm', XA, -2.7); dreh('L_UpperArm', XA, -2.7); }
+    if (G.trinkt != null) { const q = G.trinkt; dreh('R_UpperArm', XA, -.45 - q * .55); dreh('R_Forearm', XA, -.95 - q * 1.15); }
     if (G.lenkt) { for (const s of ['L', 'R']) { dreh(s + '_UpperArm', XA, -.75); dreh(s + '_Forearm', XA, -.55); } }
   };
   return G;
@@ -78,6 +81,12 @@ export const AUTOS = {
   motorrad: { name: 'Motorrad', vmax: 50, acc: 9.5, L: 1.06, R: .4, wank: -.62, griff: 10.5, offen: true, sitz: [0, .19, -.2], lenker: [1.0, .4], raste: [.36, -.12], neige: .26, sicht: 4.9, ego: [0, 1.46, .2] },
   polizei: { ...WAGEN.kombi, name: 'Streifenwagen', vmax: 62, acc: 8.4, griff: 9.6 },
   traktor: { name: 'Traktor', vmax: 12.5, acc: 5.2, L: 1.6, R: 1, wank: .05, griff: 8.5, sicht: 7.4, ego: [0, 2.1, -.5] },
+  holzlaster: { name: 'Holzlaster', vmax: 25, acc: 4.4, wank: .04, griff: 7.6, L: 2.75, R: 1.12, sicht: 9.6, ego: [.5, 2.15, 1.75] },
+  flieger: { name: 'Propellermaschine', flug: 'flaeche', vmax: 64, acc: 8.5, hebt: 23, wendig: .8, L: 1.8, R: 1.3, sicht: 14, ego: [0, 1.95, .2] },
+  doppeldecker: { name: 'Doppeldecker', flug: 'flaeche', vmax: 50, acc: 9, hebt: 17, wendig: 1.1, L: 1.7, R: 1.2, sicht: 12.5, ego: [0, 2.02, -.95] },
+  heli: { name: 'Hubschrauber', flug: 'heli', vmax: 55, acc: 5, L: 1.9, R: 1.5, sicht: 14.5, ego: [.3, 1.72, 1.0] },
+  polheli: { name: 'Polizeihubschrauber', flug: 'heli', vmax: 55, acc: 5, L: 1.9, R: 1.5, sicht: 14.5, ego: [.3, 1.72, 1.0] },
+  segler: { name: 'Segelflugzeug', flug: 'deko', vmax: 1, acc: 1, L: 2, R: .6, sicht: 12 },
   feuerwehr: { name: 'Löschfahrzeug', vmax: 27, acc: 4.2, wank: .035, griff: 7.5, L: 2.7, R: 1.15, sicht: 10, ego: [.55, 2.36, 2.4] },
 };
 function text(t, w, h, bg, fg) { const c = document.createElement('canvas'); c.width = 512; c.height = 512 * h / w | 0; const g = c.getContext('2d'); g.fillStyle = bg; g.fillRect(0, 0, c.width, c.height); g.fillStyle = fg; g.font = `bold ${c.height * .74 | 0}px Arial`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(t, 256, c.height / 2, 490); const x = new THREE.CanvasTexture(c); x.colorSpace = THREE.SRGBColorSpace; return new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshStandardMaterial({ map: x, roughness: .5 })); }
@@ -119,7 +128,13 @@ export function auto(typ, farbe = '#33373b') {
     const k = text('45', .34, .34, '#ffffff', '#c01818'); k.position.set(0, .8, -1.32); k.rotation.y = Math.PI; G.add(k); const n = text('TÜ OPA 45', .5, .12, '#ffffff', '#111111'); n.position.set(-.05, .48, -1.32); n.rotation.y = Math.PI; G.add(n);
   } else if (typ === 'fahrrad' || typ === 'motorrad') { zweirad(G, typ, farbe, wheels);
   } else if (typ === 'traktor') { const t = traktor(farbe); while (t.children.length) G.add(t.children[0]); for (const [p, r] of t.raeder) wheels.push([p, r, p.position.z > 0]);
+  } else if (typ === 'holzlaster') { // Fahrerhaus vorn, Pritsche mit Rungen, Zwillingsreifen
+    const l = lack(farbe), st = mat('#2b2f33', { metalness: .4, roughness: .5 }), chr = mat('#d5d9dc', { metalness: .9, roughness: .2 }), brett = mat('#8a6a44', { roughness: .9 });
+    prof([[1.35, .62], [2.98, .62], [3.05, 1.15], [2.9, 1.7], [2.62, 2.55], [1.35, 2.6]], 2.12, l); mk(B(1.86, .72, .05), glas, 0, 2.08, 2.8, G).rotation.x = -.31; for (const s of [-1, 1]) { mk(B(.04, .62, .92), glas, s * 1.075, 2.06, 2.0, G); mk(B(.06, .34, .2), st, s * 1.28, 2.05, 2.62, G); mk(B(.2, .04, .04), st, s * 1.18, 2.2, 2.62, G); licht(s * .78, .92, 3.05, '#fff6d8', .3, .2); licht(s * .8, .78, -3.02, '#c01818', .26, .13); mk(C(.07, .07, 1.5), chr, s * .98, 2.1, 1.2, G); }
+    mk(B(1.5, .42, .05), st, 0, 1.24, 3.05, G); for (let i = 0; i < 4; i++) mk(B(1.4, .03, .07), chr, 0, 1.1 + i * .1, 3.07, G); mk(B(2.2, .22, .16), chr, 0, .62, 3.05, G); mk(B(.9, .2, 5.6), st, 0, .72, -.2, G); mk(B(2.16, .12, 4.2), brett, 0, .98, -.95, G); mk(B(2.16, 1.05, .1), st, 0, 1.56, 1.18, G); for (const z of [-2.8, -1.4, 0]) for (const s of [-1, 1]) mk(B(.09, 1.25, .09), st, s * 1.04, 1.62, z, G); for (let i = 0; i < 3; i++) mk(B(.26, .06, .16), mat('#ffb21c', { emissive: '#ff9a00', emissiveIntensity: .8 }), (i - 1) * .6, 2.68, 2.2, G);
+    for (const s of [-1, 1]) { rad(s * .94, 2.1, .5); rad(s * .92, -1.35, .5); rad(s * .92, -2.4, .5); } const n = text('TÜ HO 1Z', .62, .14, '#ffffff', '#111111'); n.position.set(0, .55, -3.04); n.rotation.y = Math.PI; G.add(n); const t = text('SCHÖNBUCH HOLZ', 1.5, .2, farbe, '#ffffff'); t.position.set(0, 1.5, 3.09); G.add(t); mk(B(2.1, .1, .12), st, 0, .7, -3.0, G);
   } else if (WAGEN[typ]) { wagenBauen(G, typ, farbe);
+  } else if (A.flug) { flugmodell(G, typ, farbe);
   } else if (typ === 'polizei') {
     // Streifenwagen: Kombi in Silber mit blauer Bauchbinde, gelbem Reflexstreifen und Dachbalken
     wagenBauen(G, 'kombi', '#c4c9cd'); const b = mat('#1450b4', { roughness: .35 }), gelb = mat('#e6ef3a', { emissive: '#e6ef3a', emissiveIntensity: .1 });
@@ -130,6 +145,6 @@ export function auto(typ, farbe = '#33373b') {
   }
   buendeln(G, new Set([...wheels.map(w => w[0]), ...G.blau, ...(G.beweglich || []), ...(G.wagen ? [G.children.find(c => c.isLOD)] : [])]));
   G.typ = typ; G.farbe = farbe; G.v = 0; G.steer = 0; G.t = 0; G.horn = false;
-  G.drehen = (dt, sig) => { G.t += dt; G.wagen?.drehen(G.v * dt, G.steer); G.kurbeln?.(dt); for (const [p, r, f] of wheels) { p.children.forEach(c => c.rotation.x += G.v * dt / r); if (f) p.rotation.y = G.steer * .5; } G.blau.forEach((m, i) => m.material.emissiveIntensity = sig && Math.sin(G.t * 16 + i * Math.PI) > 0 ? 5 : .2); };
+  G.drehen = (dt, sig) => { G.t += dt; G.fluegel?.(dt); G.wagen?.drehen(G.v * dt, G.steer); G.kurbeln?.(dt); for (const [p, r, f] of wheels) { p.children.forEach(c => c.rotation.x += G.v * dt / r); if (f) p.rotation.y = G.steer * .5; } G.blau.forEach((m, i) => m.material.emissiveIntensity = sig && Math.sin(G.t * 16 + i * Math.PI) > 0 ? 5 : .2); };
   return G;
 }

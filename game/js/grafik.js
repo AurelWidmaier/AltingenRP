@@ -156,7 +156,7 @@ export function grafik({ scene, camera, renderer, E, klangRegen }) {
     const tief = 1 - weich(.05, .42, el); if (el > 0) { sun.color.setRGB(1, .93 - tief * .4, .82 - tief * .6); sun.intensity = 3.7 * weich(0, .16, el) * W.sonne; licht.copy(dir); if (licht.y < .16) { licht.y = .16; licht.normalize(); } } else { sun.color.setRGB(.55, .7, 1); sun.intensity = .55 * weich(0, -.12, el) * (.4 + W.sonne * .6); licht.set(-.45, .7, .5).normalize(); }
     hemi.color.setRGB(.62 + .25 * tag, .76 + .15 * tag, 1); hemi.intensity = .62 + tag * (.62 + W.grau * .56); scene.environmentIntensity = .02 + tag * .16;
     const grau = c2.setRGB(.55, .58, .61).multiplyScalar(.09 + tag * .75); c1.setRGB(.5, .63, .76).lerp(c2.clone().setRGB(.86, .55, .36), tief * tag * .75).multiplyScalar(.02 + tag * .98); scene.fog.color.copy(c1).lerp(grau, W.grau);
-    scene.fog.far = Math.max(60, E.sicht * W.nebel); scene.fog.near = scene.fog.far * (W.nebel < .2 ? .02 : .1);
+    scene.fog.far = Math.max(60, E.sicht * W.nebel) * (1 + Math.min(1.8, (W.flughoehe || 0) / 130)); scene.fog.near = scene.fog.far * (W.nebel < .2 ? .02 : .1);
     bel = .5 * (1 + nacht * .75) * (1 + W.grau * .12); P.U.uBel.value = bel * E.helligkeit; P.U.uTon.value.set(1 - nacht * .1, 1, 1 + nacht * .12);
     FARBE.setze(P.U, E.stimmung, tief, nacht, W.grau); { const q = P.ST; q.uSo.value.copy(licht); q.uSf.value.set(sun.color.r, sun.color.g, sun.color.b).multiplyScalar(sun.intensity); q.uD.value = .0022 + tief * .0045 * (1 - nacht) + (1 - Math.min(1, W.nebel)) * .012 + W.grau * .001; }
     UMWELT.nacht.value = Math.max(nacht, W.grau > .9 ? .25 : 0); UMWELT.wind.value = W.wind; UMWELT.nass.value += (W.regen - UMWELT.nass.value) * (sofort ? 1 : Math.min(1, dt * .12));

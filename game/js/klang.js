@@ -28,6 +28,9 @@ export function klang(S) {
     buf.maeh = laut_(.9, t => 330 - t * 60, .1, 0, t => Math.min(1, t * 14) * Math.min(1, (.9 - t) * 5) * (.6 + .4 * Math.sin(t * 62)));
     buf.hahn = laut_(1.8, t => t < .22 ? 420 : t < .3 ? 380 : t < .5 ? 560 : t < .58 ? 480 : t < 1.2 ? 720 + 60 * Math.sin((t - .58) * 5) : 720 - (t - 1.2) * 520, .12, 0, t => ((t > .22 && t < .29) || (t > .5 && t < .57) ? .05 : 1) * Math.min(1, t * 20) * Math.min(1, (1.8 - t) * 3));
     buf.rumms = mach(.35, (t, z) => Math.sin(6.283 * 62 * t) * Math.exp(-t * 14) + rausch(z, 'a', .3) * Math.exp(-t * 26));
+    buf.hack = mach(.3, (t, z) => (rausch(z, 'a', .5) * 1.5 + Math.sin(6.283 * 190 * t) * .5) * Math.exp(-t * 42) + Math.sin(6.283 * 420 * t) * Math.exp(-t * 60) * .4);
+    buf.saege = mach(1, (t, z) => { const u = t * 96 % 1; return ((1 - 2 * u) * .3 + Math.sin(6.283 * 288 * t) * .14 + (Math.random() * 2 - 1 - rausch(z, 'a', .5)) * .16) * (.85 + .15 * Math.sin(6.283 * 12 * t)); });
+    buf.knarz = mach(1.8, (t, z) => { z.k = Math.random() < .012 + t * .02 ? 1 : (z.k || 0) * .9; return (z.k * (Math.random() * 2 - 1) * .9 + Math.sin(6.283 * (70 + 60 * t) * t) * .12) * Math.min(1, t * 3); });
     buf.zisch = mach(.7, (t, z) => (Math.random() * 2 - 1 - rausch(z, 'a', .35)) * .32 * Math.min(1, t * 60) * Math.exp(-t * 5.5));
     buf.alarm = mach(2.6, t => { let s = 0; for (let k = 0; k < 4; k++) { const u = t - k * .6; if (u > 0 && u < .55) { const f = k % 2 ? 784 : 988; s += (Math.sin(6.283 * f * u) + .4 * Math.sin(6.283 * f * 3 * u) * Math.exp(-u * 6)) * Math.exp(-u * 3.2) * Math.min(1, u * 300); } } return s * .3; });
     buf.pfeife = mach(.7, (t, z) => (Math.sin(6.283 * (2750 + 130 * Math.sin(6.283 * 34 * t)) * t) * .28 + rausch(z, 'a', .7) * .06) * Math.min(1, t * 40) * (t > .5 ? Math.max(0, 1 - (t - .5) * 6) : 1));
@@ -63,7 +66,7 @@ export function klang(S) {
   const schritt = (dt, v, boden) => { if (v < .5) { weg = .5; return; } weg += v * dt; const L = v > 4.5 ? 1.35 : .8; if (weg < L) return; weg = 0; nr = (nr + 1 + (Math.random() * 2 | 0)) % 4; const s = v > 4.5 ? 1.35 : .8, r = .9 + Math.random() * .2; if (boden === 'kies') spiel('kies', { v: .42 * s, r }); else spiel(boden + nr, { v: (boden === 'gras' ? .5 : .42) * s, r }); };
   // Tonlage je Modell: Grundton, Drehzahlanteil, Lautstärke
   const MOTOR_ = { mustang: [.5, .95, .5], mustang67: [.45, .85, .5], aventador: [.85, 1.75, .5], porsche: [.8, 1.6, .46], urus: [.6, 1.05, .42], rs6: [.62, 1.1, .42], bulli: [1.15, .8, .36], ranger: [.7, .7, .38], golf: [.85, 1.15, .36] };
-  const MOTOR = { motorrad: [1.15, 1.9, .42], '45er': [1.35, 1.1, .32], pkw: [.95, .85, .3], polizei: [.9, 1.0, .33], feuerwehr: [.55, .6, .5] };
+  const MOTOR = { motorrad: [1.15, 1.9, .42], '45er': [1.35, 1.1, .32], pkw: [.95, .85, .3], polizei: [.9, 1.0, .33], feuerwehr: [.55, .6, .5], flieger: [.8, .55, .5], doppeldecker: [.6, .5, .55], heli: [.42, .35, .6], polheli: [.42, .35, .6] };
   const motor = (id, typ, v, gas, nah = 1, p = 0) => { const [a, b, l] = MOTOR[typ] || MOTOR_[typ] || MOTOR.pkw, gang = Math.abs(v) % 7.5 / 7.5, u = Math.abs(v) < .4 ? 0 : .3 + gang * .7; dauer(id, 'motor', nah * l * (gas ? 1 : .62), a + b * u, p, gas ? 7000 : 2600); };
   const aus_ = id => { if (lauf[id]) dauer(id, 'motor', 0); };
   return { start, spiel, dauer, schritt, motor, stille: aus_, martinshorn, ort, zaehl, get bereit() { return bereit; }, get ac() { return ac; }, lautstaerke(v) { laut = v; localStorage.setItem('altingen.ton', v); if (aus) aus.gain.value = v; }, get laut() { return laut; }, pause(an) { if (ac) an ? ac.suspend() : ac.resume(); } };
