@@ -34,6 +34,7 @@ Du startest mit 20 € und Opas Axt und baust dir ein Imperium auf. Die alten Ro
 - **Verstecke:** der Raubritterstollen mit sechs Eingängen, Hauptquartier, Kristallgrotte und Draisine nach St. Magnus, dazu 30 Schmugglerkisten.
 - **Sterne:** Wer Unsinn macht, wird gesucht. Sieht dich keiner mehr, sucht die Polizei im blinkenden Kreis um die letzte Sichtung; die hellen Kegel auf der Karte sind ihr Blickfeld. Raus aus dem Kreis, Auto wechseln, ins Gebüsch oder in einen Geheimgang. Ab drei Sternen kommt ein Hubschrauber, der im Wald nichts sieht.
 - **Fliegen:** Propellermaschine, Doppeldecker und Hubschrauber am Flugplatz Poltringen (EDSP), ein zweiter Hubschrauber kommt per Handy. W/S Gas, A/D Kurve, Leertaste steigen, Umschalt sinken, F in der Luft: Fallschirm.
+- **Controller:** Xbox, PlayStation und andere, Belegung unter Steuerung. Code in `controller.js`, Prüfung `node neukern.mjs pad` (braucht für den Online-Spielstand `wrangler dev --port 8790` in `server`).
 - **Goldener Propeller:** Jochen und seine Braschkis vergeben am Stammtisch Rundflug und Bierflug.
 
 Code: `kern.js` verbindet `wege.js` (Navi), `fahndung.js`, `holz.js`, `imperium.js`, `verstecke.js`, `geschichte.js` und `flugplatz.js`; geflogen wird in `flug.js`, Modelle in `flugmodelle.js`. Karte: `tools/kayh.py`, `tools/edsp.py`, `tools/netz.py`. Prüfen: `node neukern.mjs holz|stollen|biz|jagd|kreis|flug|gig` und `node neukern.mjs story <Kapitel 0 bis 9>` in `tools/npm` (Server auf 8431).
