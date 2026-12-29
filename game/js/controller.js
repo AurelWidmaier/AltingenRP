@@ -2,6 +2,15 @@
 // Knöpfe lösen dieselben Tasten aus wie die Tastatur. In Menüs und Tafeln wandert die Auswahl mit Steuerkreuz oder linkem Stick.
 const TOT = .16, W = 'padwahl', kl = (v, a, b) => Math.max(a, Math.min(b, v)), $ = id => document.getElementById(id), da = e => e.getClientRects().length > 0;
 const stick = (x = 0, y = 0) => { const l = Math.hypot(x, y); if (l < TOT) return [0, 0]; const f = Math.min(1, (l - TOT) / (1 - TOT) * 1.06) / l; return [x * f, y * f]; };
+// Xbox-Controller über Bluetooth kommen unter Windows oft roh an: rechter Stick auf Achse 2 und 5, Trigger auf 3 (RT) und 4 (LT) mit Ruhelage -1,
+// Steuerkreuz als Richtung 0 bis 7 auf Achse 9 (losgelassen weit außerhalb), Knöpfe mit Lücken. Hier wird daraus die Standardbelegung.
+const ROH = [0, 1, 3, 4, 6, 7, , , 10, 11, 13, 14, , , , , 12], KNOPF = v => ({ value: v, pressed: v > .3 });
+function norm(g) {
+  if (!g || g.mapping === 'standard' || g.axes.length < 10) return g; const a = g.axes, basis = { id: g.id, index: g.index, connected: g.connected, vibrationActuator: g.vibrationActuator, axes: [a[0], a[1], a[2], a[5]] };
+  if (!/045e/i.test(g.id) || g.buttons.length < 15) return { ...basis, mapping: g.mapping, buttons: g.buttons };
+  const h = (a[9] + 1) * 3.5, r = h > -.2 && h < 7.2 && Math.abs(h - Math.round(h)) < .2 ? Math.round(h) : -1, kreuz = { 12: [7, 0, 1], 13: [3, 4, 5], 14: [5, 6, 7], 15: [1, 2, 3] };
+  return { ...basis, mapping: 'standard', buttons: Array.from({ length: 17 }, (_, i) => i === 6 || i === 7 ? KNOPF(Math.max(0, (a[i === 7 ? 3 : 4] + 1) / 2)) : kreuz[i] ? KNOPF(kreuz[i].includes(r) ? 1 : 0) : KNOPF(g.buttons[ROH[i]]?.pressed ? 1 : 0)) };
+}
 export function controller({ S, K, E, TON, toast, pause, start, klick, los, kasse, zeile }) {
   let alt = [], aktiv = false, sprint = false, da_ = null, wdh = 0, richt = '', wahl = null; const unten = new Map();
   const sende = (art, code) => document.body.dispatchEvent(new KeyboardEvent(art, { code, key: code, bubbles: true, cancelable: true })), tippe = c => { sende('keydown', c); sende('keyup', c); };
@@ -42,8 +51,8 @@ export function controller({ S, K, E, TON, toast, pause, start, klick, los, kass
   function richtung(dt, P, ax) { const [x, y] = stick(ax[0], ax[1]), r = P(12) || y < -.55 ? 'o' : P(13) || y > .55 ? 'u' : P(14) || x < -.55 ? 'l' : P(15) || x > .55 ? 'r' : ''; wdh -= dt; if (r !== richt) { richt = r; wdh = .38; return r; } if (r && wdh < 0) { wdh = .12; return r; } return ''; }
   // Manche Tastaturen und Mäuse melden sich auch als Controller: es zählt das Gerät, das gerade benutzt wird, sonst das bisherige
   const regt = q => q.buttons.some(b => b.pressed) || q.mapping === 'standard' && [...q.axes].some(a => Math.abs(a) > .35);
-  function geraet() { const L = [...(navigator.getGamepads?.() || [])].filter(q => q?.connected && (q.mapping === 'standard' || q.buttons.length > 9)), b = L.find(q => q.index === da_?.index); return b && regt(b) ? b : L.find(regt) || b || L.find(q => q.mapping === 'standard') || L[0]; }
-  let stand = null; function melde(g) { const t = g ? 'Controller erkannt: ' + g.id.replace(/ *\(.*/, '') + (g.mapping === 'standard' ? '' : ' (unbekannte Belegung, Knöpfe können vertauscht sein)') : 'Kein Controller erkannt. Einschalten, verbinden und einen Knopf drücken.'; if (t !== stand) { stand = t; const e = $('padstand'); if (e) e.textContent = t; } }
+  function geraet() { const L = [...(navigator.getGamepads?.() || [])].map(norm).filter(q => q?.connected && (q.mapping === 'standard' || q.buttons.length > 9)), b = L.find(q => q.index === da_?.index); return b && regt(b) ? b : L.find(regt) || b || L.find(q => q.mapping === 'standard') || L[0]; }
+  let stand = null; function melde(g) { const t = g ? 'Controller erkannt: ' + (/045e/i.test(g.id) ? 'Xbox' : g.id.replace(/ *\(.*/, '')) + (g.mapping === 'standard' ? '' : ' (unbekannte Belegung, Knöpfe können vertauscht sein)') : 'Kein Controller erkannt. Einschalten, verbinden und einen Knopf drücken.'; if (t !== stand) { stand = t; const e = $('padstand'); if (e) e.textContent = t; } }
   function tick(dt) {
     const g = geraet(); melde(g); if (!g) return; if (da_ && da_.index !== g.index) { loslassen(); alt = []; } const P = i => g.buttons[i]?.value || (g.buttons[i]?.pressed ? 1 : 0), ax = g.axes, neu = i => P(i) > .5 && !(alt[i] > .5); da_ = g;
     if (g.buttons.some(b => b.pressed) || Math.hypot(ax[0], ax[1]) > .35 || Math.hypot(ax[2] || 0, ax[3] || 0) > .35) schalte(true);
