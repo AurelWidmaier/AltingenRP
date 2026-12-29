@@ -37,7 +37,7 @@ Du startest mit 20 € und Opas Axt und baust dir ein Imperium auf. Die alten Ro
 - **Controller:** Xbox, PlayStation und andere, Belegung unter Steuerung. Code in `controller.js`, Prüfung `node neukern.mjs pad` (braucht für den Online-Spielstand `wrangler dev --port 8790` in `server`).
 - **Goldener Propeller:** Jochen und seine Braschkis vergeben am Stammtisch Rundflug und Bierflug.
 
-Code: `kern.js` verbindet `wege.js` (Navi), `fahndung.js`, `holz.js`, `imperium.js`, `verstecke.js`, `geschichte.js` und `flugplatz.js`; geflogen wird in `flug.js`, Modelle in `flugmodelle.js`. Karte: `tools/kayh.py`, `tools/edsp.py`, `tools/netz.py`. Mitarbeiter: `trupp.js`, Säge, Axt und Tragen: `arbeit.js`. Prüfen: `node neukern.mjs trupp 1` (Holztrupp), `trupp 2` (geklauter Laster), `verkehr`, `node neukern.mjs karte`, `node neukern.mjs wand 1` (Häuser, Kamera), `wand 2` (Bäume, Hecken), `node neukern.mjs holz|stollen|biz|jagd|kreis|flug|gig` und `node neukern.mjs story <Kapitel 0 bis 9>` in `tools/npm` (Server auf 8431).
+Code: `kern.js` verbindet `wege.js` (Navi), `fahndung.js`, `holz.js`, `imperium.js`, `verstecke.js`, `geschichte.js` und `flugplatz.js`; geflogen wird in `flug.js`, Modelle in `flugmodelle.js`. Karte: `tools/kayh.py`, `tools/edsp.py`, `tools/netz.py`. Mitarbeiter: `trupp.js`, Säge, Axt und Tragen: `arbeit.js`. Prüfen: `node neukern.mjs trupp 1` (Holztrupp), `beute 1` bis `beute 3` (Diebstahl, Rückeroberung, Abgang), `verkehr`, `node neukern.mjs karte`, `node neukern.mjs wand 1` (Häuser, Kamera), `wand 2` (Bäume, Hecken), `node neukern.mjs holz|stollen|biz|jagd|kreis|flug|gig` und `node neukern.mjs story <Kapitel 0 bis 9>` in `tools/npm` (Server auf 8431).
 
 ## Grafik
 

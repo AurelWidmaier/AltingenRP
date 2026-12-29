@@ -11,4 +11,4 @@ const spaet=setInterval;void spaet;const txt=()=>document.getElementById('mtext'
  else if(/Raffke rennt/.test(t)){S.auto=null;S.x=z.pos[0]+.5;S.z=z.pos[1];}
  else if(z&&/Kelter|Fahr |Bring|Hol dir/.test(t)){const c=S.auto;await hin(...z.pos);if(c){c.v=0;c.position.set(S.x,S.y,S.z);S.auto=c;}T(.2);}
  else if(z){await hin(z.pos[0]+.8,z.pos[1]);const p=GE.ziel()?.pos;if(p){S.x=p[0]+.7;S.z=p[1];T(.1);taste('KeyE');}}tick(1/30);}
- ok(m.titel+' geschafft',!GE.M&&S.geld>g0&&(kap>6||IM.Z.kap===kap+1),S.geld-g0+' €  '+document.getElementById('titelbild').textContent);R.push('     '+log.join(' > '));T(1);ok('aufgeräumt',!FA.stern&&!autos.some(a=>a.gestellt&&a!==S.auto&&!a.mein));}
+ ok(m.titel+' geschafft',!GE.M&&S.geld>g0&&(kap>6||IM.Z.kap===kap+1),S.geld-g0+' €  '+document.getElementById('titelbild').textContent);R.push('     '+log.join(' > '));T(1);ok('aufgeräumt',!FA.stern&&!autos.some(a=>a.gestellt&&a!==S.auto&&!a.mein&&!SP.abgang.SACHEN.some(q=>q.g===a)),'Sterne '+FA.stern+' '+autos.filter(a=>a.gestellt).map(a=>a.typ+(a===S.auto?' ich':'')+(SP.abgang.SACHEN.some(q=>q.g===a)?' wartet':' LOS')));}

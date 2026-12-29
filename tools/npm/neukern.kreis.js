@@ -8,6 +8,6 @@ const aus=await lauf(420);ok('ausserhalb verliert',aus<22,aus.toFixed(0)+' s');c
 // 3 Autowechsel
 await weg();FA.setze(1,'T');const c=autos.filter(a=>!a.flug);S.auto=c[0];SP.tick(.3);S.x+=300;SP.tick(.3);S.auto=c[1];SP.tick(.3);SP.tick(.3);ok('Autowechsel',/Neues Fahrzeug/.test(toast()),toast());
 // 4 Hubschrauber
-await weg();FA.setze(2,'T');for(let i=0;i<30;i++)SP.tick(1/30);ok('kein Heli bei 2',!FA.heli);FA.setze(3,'T');let sah=0;for(let i=0;i<30*14;i++){SP.tick(1/30);if(!FA.stern)break;if(FA.heli?.sieht)sah++;}ok('Heli bei 3 sieht mich',sah>30,sah+' Bilder');if(!FA.stern)FA.setze(3,'T');S.y=-9;for(let i=0;i<30;i++)SP.tick(1/30);ok('unter der Erde blind',!FA.heli?.sieht&&!FA.gesehen);
+await weg();FA.setze(2,'T');for(let i=0;i<30;i++)SP.tick(1/30);ok('kein Heli bei 2',!FA.heli);FA.setze(3,'T');let sah=0;for(let i=0;i<30*14;i++){SP.tick(1/30);if(!FA.stern)break;if(FA.heli?.sieht)sah++;}ok('Heli bei 3 sieht mich',sah>30,sah+' Bilder');if(!FA.stern)FA.setze(3,'T');S.y=-9;for(let i=0;i<30;i++)SP.tick(1/30);ok('unter der Erde blind',!FA.heli?.sieht&&!FA.gesehen,'y '+S.y.toFixed(1)+' Sterne '+FA.stern+' Heli '+FA.heli?.sieht+' gesehen '+FA.gesehen);
 // 5 in der Luft: Streifen sehen nicht hoch
 await weg();FA.setze(2,'T');S.auto=SP.FP.flotte[3];S.fliegt=true;S.y=W.groundH(S.x,S.z)+140;for(let i=0;i<30;i++)SP.tick(1/30);ok('hoch oben ungesehen',!FA.gesehen);FA.ende();ok('Ende räumt auf',!FA.heli&&!FA.U.length&&!FA.kreis);

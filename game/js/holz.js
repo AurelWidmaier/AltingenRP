@@ -5,6 +5,7 @@ import { AUTOS } from './figuren.js';
 import { euro } from './menue.js';
 import { halte, trageStamm, abgesetzt, wirf, flugTick } from './arbeit.js';
 import { RAUCH } from './partikel.js';
+import { spaeter } from './abgang.js';
 export const WERKZEUG = [['Opas Axt', 0, 5.2], ['Motorsäge', 900, 2.3], ['Profi-Motorsäge', 4800, 1.1]], LADUNG = { holzlaster: 14, ranger: 5, traktor: 6, bulli: 4, kombi: 2 };
 const SORTE = [['Wertholz-Eiche', 4.2, 0x9a6a3a], ['Eiche', 1.9, 0x8d6d49], ['Buche', 1.2, 0xb59a78], ['Kiefer', .85, 0xc08a55]];
 export function holz({ scene, W, S, K, P, klang, toast, KA, IM, FA, autos, hud, spieler }) {
@@ -34,15 +35,17 @@ export function holz({ scene, W, S, K, P, klang, toast, KA, IM, FA, autos, hud, 
   // ---------- Verkauf ----------
   const HOF = [{ name: 'Sägewerk Kayh', pos: [825, -1725], f: 1 }, { name: 'Holzplatz Kayher Sattel', pos: [2478, -2348], f: .65 }], hof = () => HOF.find(h => d2(...h.pos) < 17), faktor = h => h.f * (IM.hat('saege') ? 1.5 : 1);
   // Abliefern: Stamm für Stamm vom Laster auf den Holzstapel, Geld gibt es, wenn alles unten ist
-  let AB = null; const STAPEL = [];
+  let AB = null;
+  function haufen(g) { const ry = g ? g.rotation.y : S.yaw, s = Math.sin(ry), c = Math.cos(ry), X = g ? g.position.x : S.x, Z_ = g ? g.position.z : S.z, seite = [1, -1].find(q => !W.buildingAt(X + c * q * 3.4, Z_ - s * q * 3.4)) || 1, p = new THREE.Group(); p.position.set(X + c * seite * (g ? 2.6 : 1.4), 0, Z_ - s * seite * (g ? 2.6 : 1.4)); p.position.y = W.groundH(p.position.x, p.position.z); p.rotation.y = ry; scene.add(p); spaeter(p, null, 160); return { p, seite }; }
+  function aufHaufen({ p, seite }, l, i, n) { const je = Math.max(2, Math.ceil(n / 2.2)), reihe = i < je ? 0 : 1, k = i < je ? i : i - je; wirf(l.g, p, [seite * (k * .45 + reihe * .22), .22 + reihe * .38, 0], 0, .7, () => klang.spiel('rumms', { v: .45, r: 1.3, x: p.position.x, z: p.position.z }), [.9, .9, 1]); }
   function verkaufe(h) {
     if (AB) return true; const g = S.auto || wagen(9), A = [...(g?.ladung || [])].reverse(); if (S.traegt) { A.unshift(S.traegt); S.traegt = null; abgesetzt(spieler()); } if (!A.length) return false;
-    const s = Math.sin(g ? g.rotation.y : S.yaw), c = Math.cos(g ? g.rotation.y : S.yaw), X = g ? g.position.x : S.x, Z_ = g ? g.position.z : S.z, seite = [1, -1].find(q => !W.buildingAt(X + c * q * 3.4, Z_ - s * q * 3.4)) || 1, p = new THREE.Group(); p.position.set(X + c * seite * (g ? 2.6 : 1.4), 0, Z_ - s * seite * (g ? 2.6 : 1.4)); p.position.y = W.groundH(p.position.x, p.position.z); p.rotation.y = g ? g.rotation.y : S.yaw; scene.add(p); STAPEL.push(p); while (STAPEL.length > 3) scene.remove(STAPEL.shift());
-    AB = { g, h, A, n: A.length, e: Math.round(summe(A) * faktor(h)), t: 0, i: 0, p, seite, x: X, z: Z_ }; toast('Wird abgeladen …'); return true;
+    const c = haufen(g);
+    AB = { g, h, A, n: A.length, e: Math.round(summe(A) * faktor(h)), t: 0, i: 0, c, p: c.p, x: g ? g.position.x : S.x, z: g ? g.position.z : S.z }; toast('Wird abgeladen …'); return true;
   }
   function abladen(dt) {
-    if (!AB) return; const { g, A, p } = AB; if (g && AB.i < AB.n && Math.hypot(g.position.x - AB.x, g.position.z - AB.z) > 5) { const weg = A.slice(AB.i); AB.e = Math.round(AB.e * AB.i / AB.n); AB.n = AB.i; void weg; toast('Halt! Der Rest ist noch auf dem Laster.'); }
-    if ((AB.t -= dt) > 0) return; if (AB.i < AB.n) { const l = A[AB.i], i = AB.i++, je = Math.max(2, Math.ceil(AB.n / 2.2)), reihe = i < je ? 0 : 1, k = i < je ? i : i - je; AB.t = AB.n > 8 ? .3 : .45; const q = g?.ladung?.indexOf(l) ?? -1; if (q >= 0) g.ladung.splice(q, 1); wirf(l.g, p, [AB.seite * (k * .45 + reihe * .22), .22 + reihe * .38, 0], 0, .7, () => klang.spiel('rumms', { v: .45, r: 1.3, x: p.position.x, z: p.position.z }), [.9, .9, 1]); if (AB.i === AB.n) AB.t = 1; return; }
+    if (!AB) return; const { g, A } = AB; if (g && AB.i < AB.n && Math.hypot(g.position.x - AB.x, g.position.z - AB.z) > 5) { const weg = A.slice(AB.i); AB.e = Math.round(AB.e * AB.i / AB.n); AB.n = AB.i; void weg; toast('Halt! Der Rest ist noch auf dem Laster.'); }
+    if ((AB.t -= dt) > 0) return; if (AB.i < AB.n) { const l = A[AB.i], i = AB.i++; AB.t = AB.n > 8 ? .3 : .45; const q = g?.ladung?.indexOf(l) ?? -1; if (q >= 0) g.ladung.splice(q, 1); aufHaufen(AB.c, l, i, AB.n); if (AB.i === AB.n) AB.t = 1; return; }
     const n = AB.n, e = AB.e; AB = null; if (!n) return; IM.lohn(e, `${n} ${n === 1 ? 'Stamm' : 'Stämme'} abgeliefert: ${euro(e)}`); KA.zaehle('holz', n); Z().verkauft = (Z().verkauft || 0) + n; hud();
   }
   const hinweis = () => {
@@ -66,8 +69,8 @@ export function holz({ scene, W, S, K, P, klang, toast, KA, IM, FA, autos, hud, 
   }
   function fallen(dt) {
     flugTick(dt);
-    for (let i = F.length - 1; i >= 0; i--) { const f = F[i]; f.t += dt; if (f.unten) { f.unten += dt; f.g.scale.setScalar(Math.max(.01, 1 - Math.max(0, f.unten - .5) * 1.6)); if (f.unten > 1.1) { scene.remove(f.g); F.splice(i, 1); } continue; } f.v += (Math.sin(f.w) * 1.7 + .12) * dt; f.w += f.v * dt; const s = Math.sin(f.a), c = Math.cos(f.a), end = Math.PI / 2 + Math.atan2(f.g.position.y - W.groundH(f.B.x + s * 10, f.B.z + c * 10), 10); f.g.quaternion.setFromAxisAngle(new THREE.Vector3(c, 0, -s), Math.min(f.w, end)); if (f.w >= end) { f.unten = .01; if (f.leise) klang.spiel('rumms', { v: .8, r: .55, x: f.B.x, z: f.B.z, reich: 140, echo: true }); else liegt(f); } }
+    for (let i = F.length - 1; i >= 0; i--) { const f = F[i]; f.t += dt; if (f.unten) { f.unten += dt; const ab = f.leise ? 45 : 0; f.g.scale.setScalar(Math.max(.01, 1 - Math.max(0, f.unten - .5 - ab) * 1.6)); if (f.unten > 1.1 + ab) { scene.remove(f.g); F.splice(i, 1); } continue; } f.v += (Math.sin(f.w) * 1.7 + .12) * dt; f.w += f.v * dt; const s = Math.sin(f.a), c = Math.cos(f.a), end = Math.PI / 2 + Math.atan2(f.g.position.y - W.groundH(f.B.x + s * 10, f.B.z + c * 10), 10); f.g.quaternion.setFromAxisAngle(new THREE.Vector3(c, 0, -s), Math.min(f.w, end)); if (f.w >= end) { f.unten = .01; if (f.leise) klang.spiel('rumms', { v: .8, r: .55, x: f.B.x, z: f.B.z, reich: 140, echo: true }); else liegt(f); } }
     for (let i = NACH.length - 1; i >= 0; i--) { const n = NACH[i]; n.t -= dt; if (n.t < 0 && d2(n.B.x, n.B.z) > 90) { W.wachsen(n.B); if (n.st) scene.remove(n.st); NACH.splice(i, 1); } }
   }
-  return { tick, fallen, lade, rinde, stammNetz, SORTE, faktor, hof: HOF, get AB() { return AB; }, hinweis, benutze, L, HOF, wert, sorte, wagen, faellt, ablegen, get baum() { return b; }, wald };
+  return { tick, fallen, haufen, aufHaufen, lade, rinde, stammNetz, SORTE, faktor, hof: HOF, get AB() { return AB; }, hinweis, benutze, L, HOF, wert, sorte, wagen, faellt, ablegen, get baum() { return b; }, wald };
 }

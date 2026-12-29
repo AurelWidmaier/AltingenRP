@@ -1,0 +1,29 @@
+// Nichts löst sich vor den Augen auf: Leute laufen davon, Autos fahren weg, Liegengebliebenes verschwindet erst, wenn niemand mehr hinsieht.
+import { AUTOS } from './figuren.js';
+const LEUTE = [], SACHEN = [], WAGEN = []; let U = null;
+export const abgangStart = o => { U = o; };
+const weit = (p, d) => { const x = p.x - U.S.x, z = p.z - U.S.z, e = Math.hypot(x, z); return e > d || e > d * .55 && (x * Math.sin(U.S.yaw) + z * Math.cos(U.S.yaw)) / e < -.35; };
+// Person geht oder rennt weg; mit ziel (Fahrzeug) steigt sie dort ein
+export function geht(p, { v = 1.5, ziel = null } = {}) { if (!p || !p.parent) return; if (p.haelt) p.greift = null; p.art = null; p.sit = false; LEUTE.push({ p, v, ziel, t: 0, a: Math.atan2(p.position.x - U.S.x, p.position.z - U.S.z) + (Math.random() - .5) * .8 }); }
+// Sache bleibt liegen, bis sie außer Sicht ist
+export function spaeter(g, fertig, d = 130) { if (g) SACHEN.push({ g, fertig, d }); }
+const winkel = d => Math.atan2(Math.sin(d), Math.cos(d));
+// Fahrzeug fährt entlang einer Bahn. st: { s, v, o }, frei: Platz bis zum Hindernis
+export function rolle(g, B, st, dt, tempo, seite = 1.3) {
+  st.v += Math.max(-8 * dt, Math.min(3 * dt, tempo - st.v)); st.s = Math.min(B.L - .02, st.s + st.v * dt); st.o ??= 0; st.o += (seite - st.o) * Math.min(1, dt * 1.2);
+  const [x, z, a, b] = B.ort(st.s), ry = Math.atan2(a, b), X = x - b * st.o, Z = z + a * st.o, fern = Math.hypot(X - U.S.x, Z - U.S.z) > 260, d = winkel(ry - g.rotation.y); g.rotation.order = 'YXZ'; g.v = st.v; g.steer = Math.max(-1, Math.min(1, d * 3)); if (fern) g.rotation.set(0, ry, 0); else g.rotation.y += Math.max(-1.8 * dt, Math.min(1.8 * dt, d)); g.visible = !fern;
+  const dx = X - g.position.x, dz = Z - g.position.z, e = Math.hypot(dx, dz), k = fern || e > 40 ? 1 : Math.min(1, (st.v * 1.6 + 1.2) * dt / (e || 1)), nx = g.position.x + dx * k, nz = g.position.z + dz * k; if (fern) { g.position.set(nx, g.position.y, nz); return; }
+  const L = AUTOS[g.typ].L, s = Math.sin(g.rotation.y), c = Math.cos(g.rotation.y), hv = U.W.groundH(nx + s * L, nz + c * L), hh = U.W.groundH(nx - s * L, nz - c * L); g.position.set(nx, (hv + hh) / 2, nz); g.rotation.x += (Math.atan2(hh - hv, L * 2) - g.rotation.x) * Math.min(1, dt * 7); g.drehen(dt, false);
+}
+export function platzVor(g, andere) { const s = Math.sin(g.rotation.y), c = Math.cos(g.rotation.y), L = AUTOS[g.typ].L; let f = 99; const { S } = U; if (Math.hypot(S.x - g.position.x, S.z - g.position.z) > 70) return f; const pruef = (x, z, l) => { const e = (x - g.position.x) * s + (z - g.position.z) * c, q = Math.abs((x - g.position.x) * c - (z - g.position.z) * s); if (e > 0 && e < 26 && q < 1.8) f = Math.min(f, e - L - l - .4); }; if (S.y > -2 && !S.fliegt) pruef(S.x, S.z, S.auto ? 2.4 : .7); for (const o of andere) if (o !== g && o !== S.auto && Math.sin(o.rotation.y) * s + Math.cos(o.rotation.y) * c > -.3) pruef(o.position.x, o.position.z, AUTOS[o.typ].L); return f; }
+// Fahrzeug verlässt die Gegend; wartet auf Leute, die noch einsteigen
+export function faehrt(g, { v = 13, wartet = [] } = {}) { if (!g || !g.parent) return; const p = g.position; let B = null; for (let k = 0; k < 8 && !B; k++) { const a = Math.atan2(p.x - U.S.x, p.z - U.S.z) + (k % 2 ? 1 : -1) * k * .4, n = U.WG.nah(p.x + Math.sin(a) * 300, p.z + Math.cos(a) * 300); if (n && Math.hypot(n[0] - p.x, n[1] - p.z) > 150) B = U.WG.bahn(U.WG.route(p.x, p.z, n[0], n[1])); } if (!B || B.L < 60) return spaeter(g, () => g.removeFromParent()); wartet = wartet.filter(Boolean); wartet.forEach(q => geht(q, { v: 3, ziel: g })); WAGEN.push({ g, B, v, wartet, t: 0, st: { s: 0, v: Math.max(0, g.v || 0) } }); }
+// Ein wegfahrender Wagen in der Nähe, etwa als Fluchtauto
+export function abfangen(typ, d = 90) { const i = WAGEN.findIndex(w => w.g.typ === typ && !weit(w.g.position, d)); if (i < 0) return null; const [w] = WAGEN.splice(i, 1); w.wartet.forEach(p => { const k = LEUTE.findIndex(l => l.p === p); if (k >= 0) LEUTE[k].ziel = null; }); return w.g; }
+export function abgangTick(dt) {
+  const { S, W } = U;
+  for (let i = LEUTE.length - 1; i >= 0; i--) { const l = LEUTE[i], p = l.p.position; l.t += dt; if (l.ziel) { const dx = l.ziel.position.x - p.x, dz = l.ziel.position.z - p.z; if (Math.hypot(dx, dz) < 2.3 || !l.ziel.parent) { l.p.removeFromParent(); LEUTE.splice(i, 1); continue; } l.a = Math.atan2(dx, dz); if (l.t > 14) l.ziel = null; } if (!l.p.parent || !l.ziel && weit(p, 85)) { l.p.removeFromParent(); LEUTE.splice(i, 1); continue; } const q = { x: p.x + Math.sin(l.a) * l.v * dt, z: p.z + Math.cos(l.a) * l.v * dt }; W.collide(q, .3, true); const f = Math.hypot(q.x - p.x, q.z - p.z); if (f < l.v * dt * .5) l.a += dt * 2.4; p.set(q.x, W.groundH(q.x, q.z), q.z); l.p.rotation.y += winkel(l.a - l.p.rotation.y) * Math.min(1, dt * 7); l.p.animate(dt, l.v); }
+  for (let i = SACHEN.length - 1; i >= 0; i--) { const s = SACHEN[i]; if (s.g === S.auto || s.g.besitz || !weit(s.g.position, s.d)) continue; SACHEN.splice(i, 1); s.fertig ? s.fertig() : s.g.removeFromParent(); }
+  for (let i = WAGEN.length - 1; i >= 0; i--) { const w = WAGEN[i]; w.t += dt; if (!w.g.parent) { WAGEN.splice(i, 1); continue; } const da = w.wartet.some(p => LEUTE.some(l => l.p === p && l.ziel)); let f = platzVor(w.g, U.VK?.alle() || []); if (f < 1) { w.steht = (w.steht || 0) + dt; if (w.steht > 8 && Math.hypot(w.g.position.x - S.x, w.g.position.z - S.z) > 8) w.vorbei = 5; } else w.steht = 0; if ((w.vorbei = (w.vorbei || 0) - dt) > 0) f = 99; rolle(w.g, w.B, w.st, dt, da ? 0 : Math.min(w.v, w.B.kurve(w.st.s), Math.max(0, f * .8))); if (weit(w.g.position, 170) && w.t > 3 || w.st.s > w.B.L - 1 && weit(w.g.position, 110)) { w.g.removeFromParent(); WAGEN.splice(i, 1); } }
+}
+export const abgangListe = { LEUTE, SACHEN, WAGEN, get extra() { return WAGEN.filter(w => w.g.visible).map(w => w.g); } };

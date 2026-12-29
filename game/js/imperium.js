@@ -2,6 +2,7 @@
 import * as THREE from 'three';
 import { person, auto } from './figuren.js';
 import { euro } from './menue.js';
+import { geht } from './abgang.js';
 export const GESCHAEFTE = [
   { id: 'brezel', name: 'Brezel-Foodtruck', pos: [-128, 210], preis: 2500, rate: 60, ware: 'Teiglinge', lief: ['Backstube Gehr', [240, -318]], info: 'Klein anfangen: heiße Brezeln am Dorfplatz.' },
   { id: 'imker', name: 'Schönbuch-Imkerei', pos: [2288, -2372], preis: 6000, rate: 115, ware: 'Leere Gläser', lief: ['Nahversorgung Kayh', [1288, -1972]], info: 'Waldhonig von der Steige über Kayh.' },
@@ -67,7 +68,7 @@ export function imperium({ scene, W, S, klang, toast, KA, FA, WG, autos, neuesAu
   let LI = null, weg = null; const zeit = t => `${Math.max(0, t) / 60 | 0}:${String(Math.max(0, t) % 60 | 0).padStart(2, '0')}`;
   function lieferung(q) { if (api.beschaeftigt()) return toast('Mach erst deinen laufenden Auftrag fertig.'); zu(); LI = { q, ph: 0, ort: W.freeNear(...q.lief[1], 1.5) }; toast(`Hol ${q.ware} ab: ${q.lief[0]}`); hud(); }
   function liEnde(t, gut) { const l = LI; LI = null; if (FA.wer === 'raffke') FA.ende(); if (gut) { const b = Zz().b[l.q.id]; b.lager = 1; KA.zaehle('lieferungen'); lohn(Math.round(150 + rate(l.q) * 1.5), t); } else toast(t); hud(); }
-  const jagd = () => { if (LI && FA.wer === 'raffke') { liEnde('Raffkes Leute haben dir die Ware abgenommen!'); return true; } };
+  const jagd = () => { if (LI && FA.wer === 'raffke') { const id = LI.q.id; liEnde('Raffkes Leute haben dir die Ware abgenommen!'); api.raub?.('ware', { id }); return true; } };
   // ---------- Überfälle auf eigene Geschäfte ----------
   let UE = null, ueT = 420; function ueberfall() { const A = ORT.filter(o => o.da && hat(o.q.id) && d2(o.x, o.z) > 60 && d2(o.x, o.z) < 2600 && Zz().b[o.q.id].kasse > o.q.rate); if (!A.length) return; const o = A[Math.random() * A.length | 0]; UE = { o, t: Math.max(75, d2(o.x, o.z) / 11 + 40), wer: [] }; klang.spiel('alarm', { v: .4 }); toast(`Alarm! Raffkes Leute plündern: ${o.q.name}`); hud(); }
   function ueTick(dt) {
@@ -75,7 +76,7 @@ export function imperium({ scene, W, S, klang, toast, KA, FA, WG, autos, neuesAu
     if (d < 130 && !UE.wer.length && !UE.flucht) for (let i = 0; i < 3; i++) { const p = person({ wer: ['Business_Male_04', 'Male_Adult_16', 'Business_Male_01'][i] }), [x, z] = W.freeNear(o.tuer[0] + (i - 1) * 1.6, o.tuer[1] + .4, .4); p.position.set(x, W.groundH(x, z), z); scene.add(p); UE.wer.push(p); }
     if (!UE.flucht && d < (S.auto ? 13 : 7.5)) { UE.flucht = 6; klang.spiel('gut', { v: .6 }); const n = Math.round(250 + rate(o.q) * 3); lohn(n, `Vertrieben! ${euro(n)} Beute zurückgeholt.`); KA.zaehle('verteidigt'); }
     for (const p of UE.wer) { if (UE.flucht) { const a = Math.atan2(p.position.x - S.x, p.position.z - S.z), q = { x: p.position.x + Math.sin(a) * 6.5 * dt, z: p.position.z + Math.cos(a) * 6.5 * dt }; W.collide(q, .3, true); p.position.set(q.x, W.groundH(q.x, q.z), q.z); p.rotation.y = a; p.animate(dt, 6.5); } else { p.rotation.y = o.g.rotation.y; p.animate(dt, 0); } }
-    if (UE.flucht && (UE.flucht -= dt) < 0 || !UE.flucht && UE.t < 0) { if (!UE.flucht) { const b = Zz().b[o.q.id], n = Math.floor(b.kasse); if (UE.t < 0 && n) { b.kasse = 0; b.lager *= .5; toast(`Zu spät: ${euro(n)} aus deiner Kasse sind weg.`); } } UE.wer.forEach(p => scene.remove(p)); UE = null; hud(); }
+    if (UE.flucht && (UE.flucht -= dt) < 0 || !UE.flucht && UE.t < 0) { if (!UE.flucht) { const b = Zz().b[o.q.id], n = Math.floor(b.kasse); if (UE.t < 0 && n) { b.kasse = 0; b.lager *= .5; api.raub?.('kasse', { id: o.q.id, n }); } } UE.wer.forEach(p => geht(p, { v: 5.5 })); UE = null; hud(); }
   }
   // ---------- Takt ----------
   let minute = 0, ortT = 0; { const z = Zz(), min = Math.min(180, (Date.now() - (z.zeit || Date.now())) / 60000); let n = 0; for (const q of GESCHAEFTE) { const b = z.b[q.id]; if (!b || min < 3) continue; const e = Math.min(sirup(q) - b.kasse, rate(q) * min * .4 * (b.lager > 0 ? 1 : 0)); b.kasse += e; n += e; b.lager = Math.max(0, b.lager - min / 90); } if (n > 1) setTimeout(() => toast(`Während du weg warst, haben deine Geschäfte ${euro(Math.floor(n))} verdient.`), 6000); }

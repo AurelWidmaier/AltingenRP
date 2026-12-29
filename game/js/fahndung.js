@@ -4,6 +4,7 @@
 import { auto, person, AUTOS } from './figuren.js';
 import { SPLITTER } from './partikel.js';
 import * as THREE from 'three';
+import { faehrt } from './abgang.js';
 export const KREIS = [0, 95, 140, 190, 250, 320];
 const SEITE = { polizei: { typ: 'polizei', farbe: null, wer: 'Police_Male_03', name: 'Die Polizei' }, raffke: { typ: 'eklasse', farbe: '#101113', wer: 'Business_Male_04', name: 'Raffkes Leute' } };
 export function fahndung({ scene, W, S, P, klang, toast, WG, HS, spieler, gefasst }) {
@@ -19,9 +20,9 @@ export function fahndung({ scene, W, S, P, klang, toast, WG, HS, spieler, gefass
   }
   function neu() { const q = SEITE[wer], g = auto(q.typ, q.farbe || undefined), u = { g, nr: U.length, i: -1, v: 0, x: 0, z: 0, ry: 0, fest: 0, cop: null }; scene.add(g); U.push(u); stelle(u); }
   const anzahl = () => Math.min(5, stern);
-  function setze(n, grund, seite = 'polizei') { n = Math.max(0, Math.min(5, n)); if (n > stern || seite !== wer) { if (seite !== wer) { U.forEach(weg); U = []; wer = seite; } klang.spiel(seite === 'polizei' ? 'pfeife' : 'hupe', { v: .5 }); if (grund) toast(grund); } if (n > stern) { such = -9; zuletzt = [S.x, S.z]; kreis = { x: S.x, z: S.z, r: KREIS[n] }; wagen = S.auto; neuWagen = 0; } stern = n; if (kreis) kreis.r = KREIS[n] || 0; if (!n) ende(); }
+  function setze(n, grund, seite = 'polizei') { n = Math.max(0, Math.min(5, n)); if (n > stern || seite !== wer) { if (seite !== wer) { U.forEach(u => faehrt(u.g, { wartet: [u.cop] })); U = []; wer = seite; } klang.spiel(seite === 'polizei' ? 'pfeife' : 'hupe', { v: .5 }); if (grund) toast(grund); } if (n > stern) { such = -9; zuletzt = [S.x, S.z]; kreis = { x: S.x, z: S.z, r: KREIS[n] }; wagen = S.auto; neuWagen = 0; } stern = n; if (kreis) kreis.r = KREIS[n] || 0; if (!n) ende(); }
   function tat(n, grund) { if (cd > 0 && n <= 1) return; cd = 7; setze(Math.min(5, stern + n), grund); }
-  function ende() { kreis = null; if (heli) { scene.remove(heli.g, heli.strahl); klang.stille('polheli'); heli = null; } stern = 0; such = 0; fang = 0; U.forEach(weg); U = []; klang.martinshorn(false); }
+  function ende() { kreis = null; if (heli) { scene.remove(heli.g, heli.strahl); klang.stille('polheli'); heli = null; } stern = 0; such = 0; fang = 0; for (const u of U) { if (d2(u.x, u.z) > 260) weg(u); else { u.g.drehen(0, false); faehrt(u.g, { wartet: [u.cop] }); } } U = []; klang.martinshorn(false); }
   const sicht = u => { const d = d2(u.x, u.z), n = Math.min(9, d / 4 | 0); if (hoch() > 90 || d > (S.auto ? 95 : 62) * (neuWagen > 0 ? .5 : 1)) return false; if (d < 11) return true; if (sucht()) { if (d > 58) return false; const a = Math.atan2(S.x - u.x, S.z - u.z) - u.ry; if (Math.cos(a) < .5) return false; } if (hoch() > 12) return true; let baum = 0; for (let i = 1; i <= n; i++) { const f = i / (n + 1), x = u.x + (S.x - u.x) * f, z = u.z + (S.z - u.z) * f, b = W.buildingAt(x, z); if (b && b.y1 > S.y + 2.5) return false; if (!S.auto && W.baumBei(x, z, 2)) baum++; } return baum < 3; };
   function fahre(u, dt) {
     const g = u.g, d = d2(u.x, u.z); if (u.cop) { u.v = 0; return; } let zx, zz; const direkt = d < 24 || u.i < 0 && d < 50;
@@ -55,7 +56,7 @@ export function fahndung({ scene, W, S, P, klang, toast, WG, HS, spieler, gefass
   function tick(dt) {
     cd -= dt; const l = spur.at(-1); if (S.y > -2 && !S.zug && (!l || d2(...l) > 4)) { if (l && d2(...l) > 60) spur.length = 0; spur.push([S.x, S.z]); if (spur.length > 90) { spur.shift(); for (const u of U) u.i = Math.max(-1, u.i - 1); } }
     if (!stern) return; while (U.length < anzahl()) neu(); while (U.length > anzahl()) weg(U.pop()); if (!S.playing) return;
-    sichtT -= dt; if (sichtT < 0) { sichtT = .25; gesehen = !versteckt() && !S.zug && (heliSicht() | U.some(u => sicht(u) || u.cop && d2(u.cop.position.x, u.cop.position.z) < 25)) > 0; if (gesehen) { zuletzt = [S.x, S.z]; kreis = { x: S.x, z: S.z, r: KREIS[stern] }; wagen = S.auto; neuWagen = 0; } else if (S.auto !== wagen) { if (S.auto && wagen !== undefined) { neuWagen = 25; toast('Neues Fahrzeug. Sie suchen noch das alte.'); } wagen = S.auto; } } neuWagen -= dt; blink += dt; flieg(dt);
+    sichtT -= dt; if (sichtT < 0) { sichtT = .25; const vomHeli = heliSicht(); gesehen = !versteckt() && !S.zug && (vomHeli | U.some(u => sicht(u) || u.cop && d2(u.cop.position.x, u.cop.position.z) < 25)) > 0; if (gesehen) { zuletzt = [S.x, S.z]; kreis = { x: S.x, z: S.z, r: KREIS[stern] }; wagen = S.auto; neuWagen = 0; } else if (S.auto !== wagen) { if (S.auto && wagen !== undefined) { neuWagen = 25; toast('Neues Fahrzeug. Sie suchen noch das alte.'); } wagen = S.auto; } } neuWagen -= dt; blink += dt; flieg(dt);
     for (const u of U) { fahre(u, dt); laufe(u, dt); u.g.drehen(dt, wer === 'polizei'); u.g.wagen?.licht('an'); }
     if (gesehen) such = Math.min(such, Math.max(0, such - dt * 3)); else such += dt * (such < 0 ? 1 : versteckt() ? 2.6 : draussen() ? 1.7 : neuWagen > 0 ? .9 : .45);
     if (such >= dauer()) { const w = SEITE[wer].name; ende(); klang.spiel('gut', { v: .5 }); toast(`${w} ${w === 'Die Polizei' ? 'hat' : 'haben'} dich verloren.`); return; }
